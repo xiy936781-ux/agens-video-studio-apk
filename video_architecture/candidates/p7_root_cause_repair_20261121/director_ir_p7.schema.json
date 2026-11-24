@@ -1,0 +1,370 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agnes.local/contracts/director-ir-p7-v2.schema.json",
+  "title": "P7 Director Intermediate Representation",
+  "type": "object",
+  "required": [
+    "ir_version",
+    "project_id",
+    "shots"
+  ],
+  "properties": {
+    "ir_version": {
+      "const": "p7.director-ir.v2"
+    },
+    "project_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "target_seconds": {
+      "type": [
+        "integer",
+        "number"
+      ],
+      "exclusiveMinimum": 0
+    },
+    "segment_seconds": {
+      "type": [
+        "integer",
+        "number"
+      ],
+      "exclusiveMinimum": 0
+    },
+    "characters": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/entity"
+      }
+    },
+    "entity_registry": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/entity"
+      }
+    },
+    "scene_bible": {
+      "type": [
+        "array",
+        "object"
+      ]
+    },
+    "world_state_ledger": {
+      "type": "array"
+    },
+    "visual_bible": {
+      "type": "object"
+    },
+    "story_bible": {
+      "type": "object"
+    },
+    "screenplay": {
+      "type": "object"
+    },
+    "shots": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "shot_id",
+          "duration_seconds",
+          "actions",
+          "camera",
+          "scene_id",
+          "zone_id",
+          "state_contract",
+          "world_state_before",
+          "world_state_after"
+        ],
+        "properties": {
+          "shot_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "shot_number": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "duration_seconds": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "scene_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "zone_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "route_from_previous": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "state_contract": {
+            "type": "object"
+          },
+          "world_state_before": {
+            "type": "object"
+          },
+          "world_state_after": {
+            "type": "object"
+          },
+          "actions": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 48,
+            "items": {
+              "type": "object",
+              "required": [
+                "beat_id",
+                "start_seconds",
+                "end_seconds",
+                "subject",
+                "action",
+                "object",
+                "visible_result",
+                "world_state_delta"
+              ],
+              "properties": {
+                "beat_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "start_seconds": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "end_seconds": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "subject": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "action": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "object": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "visible_result": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "world_state_delta": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "participant_ids": {
+                  "type": [
+                    "array",
+                    "null"
+                  ],
+                  "items": {
+                    "type": "string"
+                  },
+                  "uniqueItems": true
+                },
+                "hand_tool_state": {
+                  "type": [
+                    "object",
+                    "null"
+                  ]
+                },
+                "presence_events": {
+                  "type": "array"
+                },
+                "operations": {
+                  "type": "array"
+                }
+              }
+            }
+          },
+          "camera": {
+            "type": "object",
+            "required": [
+              "move_type",
+              "coverage"
+            ],
+            "properties": {
+              "move_type": {
+                "enum": [
+                  "static",
+                  "push_in",
+                  "pull_out",
+                  "pan_left",
+                  "pan_right",
+                  "truck_left",
+                  "truck_right",
+                  "tilt_up",
+                  "tilt_down",
+                  "follow"
+                ]
+              },
+              "position": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "movement": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "framing": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "composition": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "visual_prompt": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "coverage": {
+                "type": "object",
+                "required": [
+                  "visible_zone_ids",
+                  "visible_actor_ids",
+                  "offscreen_actor_ids",
+                  "route_segments",
+                  "framing_priority",
+                  "geometry_note"
+                ],
+                "properties": {
+                  "visible_zone_ids": {
+                    "type": "array",
+                    "minItems": 1,
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "visible_actor_ids": {
+                    "type": "array",
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "route_segments": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "actor_id",
+                        "from_zone_id",
+                        "to_zone_id",
+                        "visibility",
+                        "beat_ids"
+                      ],
+                      "properties": {
+                        "actor_id": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "from_zone_id": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "to_zone_id": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "visibility": {
+                          "enum": [
+                            "continuous",
+                            "entry_exit",
+                            "offscreen"
+                          ]
+                        },
+                        "beat_ids": {
+                          "type": "array",
+                          "minItems": 1,
+                          "items": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        }
+                      },
+                      "additionalProperties": true
+                    }
+                  },
+                  "framing_priority": {
+                    "enum": [
+                      "context",
+                      "full_body",
+                      "face",
+                      "hands",
+                      "balanced"
+                    ]
+                  },
+                  "geometry_note": {
+                    "type": "string",
+                    "minLength": 20
+                  },
+                  "offscreen_actor_ids": {
+                    "type": "array",
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "entity": {
+      "type": "object",
+      "required": [
+        "id"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "entity_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}

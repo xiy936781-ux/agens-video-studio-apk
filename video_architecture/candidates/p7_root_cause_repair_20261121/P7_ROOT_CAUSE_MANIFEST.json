@@ -1,0 +1,310 @@
+{
+  "candidate": "P7 Root-Cause Repair 7.1.0-rca1",
+  "status": "isolated_candidate_not_deployed",
+  "ir_version": "p7.director-ir.v2",
+  "offline_tests": {
+    "p7_core": 26,
+    "director_integration": 4,
+    "passed": 30,
+    "failed": 0
+  },
+  "historical_replay": {
+    "schema_version": 1,
+    "candidate": "P7 7.1.0-rca1",
+    "mode": "offline_historical_candidate_replay",
+    "provider_calls": 0,
+    "vision_calls": 0,
+    "video_calls": 0,
+    "production_writes": 0,
+    "results": [
+      {
+        "task_id": "c7b6d84f966344779098c9f205b71693",
+        "variant": "c7_wide_master_camera_refined",
+        "p6_7_status": "pass",
+        "p7_rca_status": "blocked",
+        "p7_ir_version": "p7.director-ir.v2",
+        "issue_count": 6,
+        "camera_false_positive_conflicts": 0,
+        "hand_state_discontinuities": 0,
+        "camera_coverage_required": 3,
+        "camera_route_coverage_missing": 3,
+        "issue_codes": [
+          "p7.camera.coverage_required",
+          "p7.camera.coverage_route_missing",
+          "p7.camera.coverage_required",
+          "p7.camera.coverage_route_missing",
+          "p7.camera.coverage_required",
+          "p7.camera.coverage_route_missing"
+        ],
+        "source_plan_unchanged": true,
+        "source_task_sha256_before": "32b5ad25434690d58f0721e8bc85a1590766e3881eabcd5c6b98db1196b8e3c1",
+        "source_task_sha256_after": "32b5ad25434690d58f0721e8bc85a1590766e3881eabcd5c6b98db1196b8e3c1",
+        "source_task_file_unchanged": true,
+        "provider_calls": 0,
+        "vision_calls": 0,
+        "video_calls": 0,
+        "persistent_writes": 0,
+        "five_review_calls": 0
+      },
+      {
+        "task_id": "4018cfff7f324e4a8952e31aa4db1590",
+        "variant": "4018_full_spatial_handover_refined",
+        "p6_7_status": "pass",
+        "p7_rca_status": "blocked",
+        "p7_ir_version": "p7.director-ir.v2",
+        "issue_count": 11,
+        "camera_false_positive_conflicts": 0,
+        "hand_state_discontinuities": 5,
+        "camera_coverage_required": 3,
+        "camera_route_coverage_missing": 3,
+        "issue_codes": [
+          "p7.camera.coverage_required",
+          "p7.camera.coverage_route_missing",
+          "p7.hands.discontinuity",
+          "p7.hands.discontinuity",
+          "p7.hands.discontinuity",
+          "p7.hands.discontinuity",
+          "p7.camera.coverage_required",
+          "p7.camera.coverage_route_missing",
+          "p7.hands.discontinuity",
+          "p7.camera.coverage_required",
+          "p7.camera.coverage_route_missing"
+        ],
+        "source_plan_unchanged": true,
+        "source_task_sha256_before": "85c05a8906c4c798711bd4dbdff5ccc4b6802b31bf8960da184f6ed7f1e3da29",
+        "source_task_sha256_after": "85c05a8906c4c798711bd4dbdff5ccc4b6802b31bf8960da184f6ed7f1e3da29",
+        "source_task_file_unchanged": true,
+        "provider_calls": 0,
+        "vision_calls": 0,
+        "video_calls": 0,
+        "persistent_writes": 0,
+        "five_review_calls": 0
+      }
+    ]
+  },
+  "side_effects": {
+    "provider_calls": 0,
+    "vision_calls": 0,
+    "video_calls": 0,
+    "production_writes": 0,
+    "service_restarts": 0
+  },
+  "production_integrity": {
+    "deployed_source_files": [
+      {
+        "path": "director_ai2_candidate/ai_director_team.py",
+        "matches_p7_deployment_hash": true
+      },
+      {
+        "path": "storyboard_director.py",
+        "matches_p7_deployment_hash": true
+      },
+      {
+        "path": "director_preflight.py",
+        "matches_p7_deployment_hash": true
+      },
+      {
+        "path": "video_architecture/p7/__init__.py",
+        "matches_p7_deployment_hash": true
+      },
+      {
+        "path": "video_architecture/p7/ir.py",
+        "matches_p7_deployment_hash": true
+      },
+      {
+        "path": "video_architecture/p7/validate.py",
+        "matches_p7_deployment_hash": true
+      },
+      {
+        "path": "video_architecture/p7/compiler.py",
+        "matches_p7_deployment_hash": true
+      },
+      {
+        "path": "video_architecture/p7/convergence.py",
+        "matches_p7_deployment_hash": true
+      },
+      {
+        "path": "video_architecture/p7/pipeline.py",
+        "matches_p7_deployment_hash": true
+      },
+      {
+        "path": "video_architecture/p7/roles.py",
+        "matches_p7_deployment_hash": true
+      },
+      {
+        "path": "video_architecture/p7/README.md",
+        "matches_p7_deployment_hash": true
+      },
+      {
+        "path": "video_architecture/p7/tests/test_p7_pipeline.py",
+        "matches_p7_deployment_hash": true
+      },
+      {
+        "path": "video_architecture/contracts/director_ir_p7.schema.json",
+        "matches_p7_deployment_hash": true
+      },
+      {
+        "path": "video_architecture/director/roles.py",
+        "matches_p7_deployment_hash": true
+      },
+      {
+        "path": "video_architecture/director/provider.py",
+        "matches_p7_deployment_hash": true
+      },
+      {
+        "path": "video_architecture/director/validation.py",
+        "matches_p7_deployment_hash": true
+      },
+      {
+        "path": "video_architecture/director/normalization.py",
+        "matches_p7_deployment_hash": true
+      },
+      {
+        "path": "video_architecture/director/repairs.py",
+        "matches_p7_deployment_hash": true
+      },
+      {
+        "path": "video_architecture/director/issue_protocol.py",
+        "matches_p7_deployment_hash": true
+      },
+      {
+        "path": "video_architecture/tests/test_director_modular_parity.py",
+        "matches_p7_deployment_hash": true
+      },
+      {
+        "path": "video_architecture/tests/test_review_issue_protocol.py",
+        "matches_p7_deployment_hash": true
+      },
+      {
+        "path": "tests/offline/test_p7_live_director_integration.py",
+        "matches_p7_deployment_hash": true
+      },
+      {
+        "path": "tests/offline/test_storyboard_director.py",
+        "matches_p7_deployment_hash": true
+      }
+    ],
+    "production_data_files": [
+      {
+        "path": "server.py",
+        "matches_p7_deployment_hash": true
+      },
+      {
+        "path": "data/config.json",
+        "matches_p7_deployment_hash": true
+      },
+      {
+        "path": "data/jobs.json",
+        "matches_p7_deployment_hash": true
+      },
+      {
+        "path": "data/director-shadow.jsonl",
+        "matches_p7_deployment_hash": true
+      },
+      {
+        "path": ".server.pid",
+        "matches_p7_deployment_hash": true
+      }
+    ],
+    "all_source_hashes_match": true,
+    "all_data_hashes_match": true
+  },
+  "candidate_files": [
+    {
+      "path": "video_architecture/candidates/p7_root_cause_repair_20261121/P7_RCA_HISTORICAL_REPLAY_20261121.json",
+      "sha256": "1652d67737a9595ab9604d97245545547885143dd23a96251dadf0a4b39d26af",
+      "bytes": 2608
+    },
+    {
+      "path": "video_architecture/candidates/p7_root_cause_repair_20261121/P7_ROOT_CAUSE_INTEGRATION.diff",
+      "sha256": "11275f0052b54f2f748e98cdac130d74119881ba8984e1aae319b1b1632720d0",
+      "bytes": 23986
+    },
+    {
+      "path": "video_architecture/candidates/p7_root_cause_repair_20261121/P7_ROOT_CAUSE_REPAIR_REPORT_20261121.md",
+      "sha256": "7fd44f57bb3c145978f9f7df1a8b74565d76be74a160377a33a132bf038d8109",
+      "bytes": 3529
+    },
+    {
+      "path": "video_architecture/candidates/p7_root_cause_repair_20261121/README.md",
+      "sha256": "ad1e6e22b2d6bc16157cd341b80058381a3b0d692fb557751b0e106aa5889192",
+      "bytes": 943
+    },
+    {
+      "path": "video_architecture/candidates/p7_root_cause_repair_20261121/ai_director_team_p7_rca_candidate.py",
+      "sha256": "2f730dc5a121d0c8efda8ff42714d27c677991c5bd123c8a2113448576330e05",
+      "bytes": 137043
+    },
+    {
+      "path": "video_architecture/candidates/p7_root_cause_repair_20261121/ai_director_team_p7_rca_deploy_candidate.py",
+      "sha256": "6c97f249b7b91037a76591b3db9faba96cee9049222a84c0af5bc7589d225bc0",
+      "bytes": 136923
+    },
+    {
+      "path": "video_architecture/candidates/p7_root_cause_repair_20261121/ai_director_team_source_snapshot.py",
+      "sha256": "3cf59d2b91a8d02c7488c9e5405d655cf364c1fa049d8d9b7e1ef49ec91ffaf8",
+      "bytes": 134320
+    },
+    {
+      "path": "video_architecture/candidates/p7_root_cause_repair_20261121/director_ir_p7.schema.json",
+      "sha256": "3b1a74fba3bb35cb323dc5bb4944437c403483f9e12e0e9d3d09733c4a754c85",
+      "bytes": 9635
+    },
+    {
+      "path": "video_architecture/candidates/p7_root_cause_repair_20261121/replay_historical_candidates.py",
+      "sha256": "d2964efc3927410e2c4c8736247973c3dcc0edbe7ff9ef315a969b2b05be9a5e",
+      "bytes": 2515
+    },
+    {
+      "path": "video_architecture/candidates/p7_root_cause_repair_20261121/test_ai_director_integration.py",
+      "sha256": "ff3bd05364dc550de0510fcd0a1969b4090422e78743713dee2a2d059504d5d0",
+      "bytes": 2264
+    },
+    {
+      "path": "video_architecture/candidates/p7_root_cause_repair_20261121/test_p7_pipeline.py",
+      "sha256": "086fe9b8efc7815d8888ec8068f2e58c51a868121480785cafeac8657e5b1df4",
+      "bytes": 15308
+    },
+    {
+      "path": "video_architecture/p7_root_cause_candidate_20261121/__init__.py",
+      "sha256": "cb749caa77b913a772bc77b6e370dc67562a6fa1b2f342aaafc1dbad2a58aaa1",
+      "bytes": 347
+    },
+    {
+      "path": "video_architecture/p7_root_cause_candidate_20261121/compiler.py",
+      "sha256": "78a64a6b242908751671b0aa9250f50877ae58546e138feb98f51bc2a3b09362",
+      "bytes": 4166
+    },
+    {
+      "path": "video_architecture/p7_root_cause_candidate_20261121/convergence.py",
+      "sha256": "7c7b73341bf16374a94eba758133e3bb20f1555f9776219e3c01ff12d5bb843f",
+      "bytes": 3542
+    },
+    {
+      "path": "video_architecture/p7_root_cause_candidate_20261121/ir.py",
+      "sha256": "dd8daa6d60b3cea9d52d0c9dabb3453f58e1adf6018dca01a6f6b24597093871",
+      "bytes": 8763
+    },
+    {
+      "path": "video_architecture/p7_root_cause_candidate_20261121/pipeline.py",
+      "sha256": "68a800463f65fe1870838934d1c494b1d4b2e70962b28a75a9cebf0b21ccdc73",
+      "bytes": 1312
+    },
+    {
+      "path": "video_architecture/p7_root_cause_candidate_20261121/roles.py",
+      "sha256": "29bb249a6f1d1b67f2d7cb02a4c35f7d9e95a3b5eaff50f840f45a101dab56e3",
+      "bytes": 7658
+    },
+    {
+      "path": "video_architecture/p7_root_cause_candidate_20261121/validate.py",
+      "sha256": "afebb594cb8571453efe183bf0ca05f2d9c274736b02b1c580493a409f0728cc",
+      "bytes": 27768
+    },
+    {
+      "path": "video_architecture/candidates/p7_root_cause_repair_20261121/P7_V2_ROLLOUT_PLAN_20261121.md",
+      "sha256": "21124a7f5091931229fe3a0f4ee1bd5c5799e2a3c4996932582defc5cec6d7de",
+      "bytes": 2449
+    }
+  ],
+  "compatibility_note": "IR v2 requires camera coverage fields; cannot replace production v1 without staged rollout and historical compatibility policy."
+}

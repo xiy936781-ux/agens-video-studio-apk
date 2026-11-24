@@ -75,3 +75,14 @@ director_ai2_candidate/live_runs/
 director_ai2_candidate/tests/test_ai_director_team.py
 *.tar.gz.sha256
 deploy_preflight_diag.txt
+
+# --- 已过期的历史集成补丁测试：保留本机原件，不进入当前回归基线 ---
+video_architecture/candidates/canonical_world_state_p0_20261120/tests/test_p5_integration_contract.py
+video_architecture/candidates/canonical_world_state_p0_20261120/tests/test_p6_2_production_wiring.py
+
+# --- P7 RCA：保留当前集成模块、schema、测试与报告，排除重复部署副本 ---
+video_architecture/candidates/p7_root_cause_repair_20261121/ai_director_team_p7_rca_deploy_candidate.py
+video_architecture/candidates/p7_root_cause_repair_20261121/ai_director_team_source_snapshot.py
+video_architecture/candidates/p7_root_cause_repair_20261121/replay_historical_candidates.py
+video_architecture/candidates/p7_root_cause_repair_20261121/P7_ROOT_CAUSE_INTEGRATION.diff
+video_architecture/candidates/p7_root_cause_repair_20261121/P7_ROOT_CAUSE_SHA256SUMS
