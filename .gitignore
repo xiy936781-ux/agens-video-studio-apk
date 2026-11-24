@@ -47,6 +47,28 @@ docs/REPAIR_BRIEF_*.md
 # 注意：不要忽略 director_ai2_candidate/ 或 video_architecture/candidates/；
 # 当前 server.py 会导入其中的部分运行模块，需在正式源码整理时单独纳入。
 
+# --- video_architecture candidates：仅保留 server.py 的活动运行依赖 ---
+video_architecture/candidates/*
+!video_architecture/candidates/canonical_world_state_p0_20261120/
+!video_architecture/candidates/p7_root_cause_repair_20261121/
+!video_architecture/candidates/qa_motion_conflict_guard_20261120/
+
+# ROI workbench folder: keep only the current runtime modules and HTTP-served UI assets.
+video_architecture/candidates/qa_motion_conflict_guard_20261120/*
+!video_architecture/candidates/qa_motion_conflict_guard_20261120/shot_roi_workbench_api.py
+!video_architecture/candidates/qa_motion_conflict_guard_20261120/shot_roi_manifest.py
+!video_architecture/candidates/qa_motion_conflict_guard_20261120/action_roi_proposals.py
+!video_architecture/candidates/qa_motion_conflict_guard_20261120/action_roi_motion.py
+!video_architecture/candidates/qa_motion_conflict_guard_20261120/shot_roi_annotator_workbench.html
+!video_architecture/candidates/qa_motion_conflict_guard_20261120/shot_roi_annotator_workbench.js
+!video_architecture/candidates/qa_motion_conflict_guard_20261120/shot_roi_workbench.js
+
+# Historical candidate patch/checksum artifacts are not runtime source.
+video_architecture/candidates/canonical_world_state_p0_20261120/*.patch
+video_architecture/candidates/canonical_world_state_p0_20261120/*SHA256SUMS
+video_architecture/candidates/canonical_world_state_p0_20261120/replays/*SHA256SUMS
+video_architecture/candidates/p7_root_cause_repair_20261121/*.diff
+
 # --- 本机候选交付包 / 历史 AI 运行记录 / 诊断文件（不入库）---
 director_ai2_candidate/delivery/
 director_ai2_candidate/live_runs/
