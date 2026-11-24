@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "candidate": "P6.6",
+  "parent": "P6.5",
+  "status": "offline_candidate_validated_not_deployed",
+  "production_imported": false,
+  "production_switch_changed": false,
+  "server_restarted": false,
+  "mcp_changed": false,
+  "changes": [
+    "compare two independent cross-zone movement placements: shot 3 opening vs shot 2 wide master",
+    "compare two explicit prop pickup placements: shot 2 opening vs shot 1 closing",
+    "normalize shot zone IDs to canonical ZONE_COUNTER where relevant",
+    "retain historical five-review records without re-running reviewers or consuming model quota"
+  ],
+  "validation": {
+    "p6_6_specific_tests": 6,
+    "full_candidate_suite_tests": 163,
+    "full_candidate_suite_skipped": 1,
+    "full_candidate_suite_status": "OK",
+    "scenario_count": 4,
+    "all_scenarios_pass_offline": true,
+    "all_source_tasks_and_plans_unchanged": true,
+    "movement_task_original_five_review": "2/5; not rerun",
+    "pickup_task_original_five_review": "1/5; not rerun",
+    "all_scenarios_P0_P1_P4": "pass",
+    "P2": "not_requested",
+    "P3": "not_applicable_no_tool_use",
+    "P6_5_validation": "pass"
+  },
+  "side_effects": {
+    "provider_calls": 0,
+    "vision_calls": 0,
+    "video_calls": 0,
+    "video_jobs_created": 0,
+    "task_writes": 0,
+    "plan_writes": 0,
+    "auto_repairs_applied": 0,
+    "five_review_reruns": 0
+  },
+  "source_files_sha256": {
+    "scenario_variants_p6_6.py": "95dafdfd5522e1bc26ab8ed4f2f30c85c3aec871a41f45e6ea9d6116f41109f4",
+    "offline_pipeline_p6_6.py": "277db019bde7ee0fbc773aedbf7664d2580395aa523ef1fc8e2bbfe2240a772e",
+    "tests/test_p6_6_scenario_comparison.py": "a7026cee25fac1c8e0d4262fc1e88d434dc5435978c445650ea07ef3451868b4"
+  },
+  "replay_json_sha256": "5d3ff5c24a2b966fb3f336ea959326e461e08aec4766a0acb06992e93f9543ac",
+  "replay_report_sha256": "963c4fa511301ff997f65e8ec6efcc6b87c3e105d359d02595a2d8410ba3546b",
+  "candidate_report_sha256": "a3070bfaf8737579df3f24295b16b2b006da0fa9fb3262be5053c9a66605a24c"
+}

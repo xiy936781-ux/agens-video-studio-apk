@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "physical_feasibility.schema.json",
+  "title": "P3 evidence-gated physical feasibility policy",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "require_reachability": {"type": "boolean", "default": true},
+    "require_tool_path": {"type": "boolean", "default": true},
+    "require_timing": {"type": "boolean", "default": false},
+    "shot_budgets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["shot_id", "max_duration_ms", "provenance"],
+        "properties": {
+          "shot_id": {"type": "string", "minLength": 1},
+          "max_duration_ms": {"type": "number", "exclusiveMinimum": 0},
+          "provenance": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["source"],
+            "properties": {"source": {"enum": ["user_brief", "approved_user_input", "creative_brief", "approved_story_bible"]}}
+          }
+        }
+      }
+    }
+  }
+}

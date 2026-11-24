@@ -1,0 +1,26 @@
+{
+  "change": "P6 production shadow integration",
+  "backup_dir": ".deploy-backups/p6-shadow-integration-20261120_232101",
+  "predeploy_sha256": {
+    "server.py": "749916de1b0cc998ef464f1a44c9230fc12a4371c17d42b5ed0df7c12c0067af",
+    "video_architecture/candidates/canonical_world_state_p0_20261120/shadow_sink.py": "68983c7fe4393974a4886c48f83c8f2de03e8ab8d52dc3af3bdf4f03752feb8c",
+    "video_architecture/candidates/canonical_world_state_p0_20261120/offline_pipeline_p6.py": "fc83a279ea523dd724bd0000ae7b644d50378839fa536c42c09b18082bfcff1b",
+    "video_architecture/candidates/canonical_world_state_p0_20261120/legacy_adapter_p6.py": "997439bc672a828150ec2cdde37d56eb3c71116a472e1a1183ac5c75b346593a"
+  },
+  "postpatch_sha256": {
+    "server.py": "a323815b7b20f1c3139be8adbb6ad6e14349d27e3e97d2623d6b9341e9f7710e",
+    "video_architecture/candidates/canonical_world_state_p0_20261120/shadow_sink.py": "72bd540138ed373646cdb34dc0cbd7782966bc94bca94f480948bca1cc1bb347",
+    "video_architecture/candidates/canonical_world_state_p0_20261120/offline_pipeline_p6.py": "fc83a279ea523dd724bd0000ae7b644d50378839fa536c42c09b18082bfcff1b",
+    "video_architecture/candidates/canonical_world_state_p0_20261120/legacy_adapter_p6.py": "997439bc672a828150ec2cdde37d56eb3c71116a472e1a1183ac5c75b346593a"
+  },
+  "feature_flags": {
+    "ai_director_p5_shadow_enabled": "existing parent switch; expected true",
+    "ai_director_p6_shadow_enabled": "independent child switch; defaults false until enabled"
+  },
+  "validation": {
+    "candidate_tests": "105 total; 104 passed; 1 historical exact-base check skipped",
+    "workbench_offline_regression": "465 passed"
+  },
+  "production_task_created": false,
+  "external_provider_calls": 0
+}

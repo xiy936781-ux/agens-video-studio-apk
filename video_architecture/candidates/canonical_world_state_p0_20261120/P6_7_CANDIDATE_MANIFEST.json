@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "candidate": "P6.7",
+  "parent": "P6.6",
+  "status": "offline_candidate_validated_not_deployed",
+  "production_imported": false,
+  "production_switch_changed": false,
+  "server_restarted": false,
+  "mcp_changed": false,
+  "changes": [
+    "refine entrance camera position, outward door pull sequence and hand states",
+    "declare ENTRY and COUNTER zones and put the cross-zone walk in a timed shot",
+    "keep barista behind counter while serving from the counter edge",
+    "split cup handover into customer grip overlap then barista release",
+    "use static readable framing and continuous soft-focus rain background",
+    "synchronize world states, state contracts, action beats, schedules and screenplay summaries",
+    "preserve historical five-review diagnostics and mark the one stale legacy camera diagnostic for recomputation"
+  ],
+  "validation": {
+    "p6_7_specific_tests": 7,
+    "full_candidate_suite_tests": 170,
+    "full_candidate_suite_skipped": 1,
+    "full_candidate_suite_status": "OK",
+    "scenario_count": 2,
+    "historical_findings_reviewed": 20,
+    "candidate_addressed_findings": 19,
+    "deferred_findings": 1,
+    "all_scenarios_pass_p0_p4_and_p6_5": true,
+    "all_source_tasks_and_plans_unchanged": true,
+    "fresh_five_reviews_run": false,
+    "historical_five_review_movement_task": "2/5",
+    "historical_five_review_pickup_task": "1/5"
+  },
+  "side_effects": {
+    "provider_calls": 0,
+    "vision_calls": 0,
+    "video_calls": 0,
+    "video_jobs_created": 0,
+    "task_writes": 0,
+    "plan_writes": 0,
+    "auto_repairs_applied": 0,
+    "five_review_reruns": 0
+  },
+  "source_files_sha256": {
+    "refinements_p6_7.py": "e6c9cef09ff02e33bee2a61f271d5fc9f2b1a083f177aefa93820eff95f55680",
+    "offline_pipeline_p6_7.py": "b55badc1126e279ef2631668c93876ff931190580c4bf9b68026c3b08a1a78bc",
+    "tests/test_p6_7_issue_refinements.py": "5b65acc971af2186d46ac110a406c62cce6af3dd9d976480e705cc0348d9e2d6"
+  },
+  "replay_json_sha256": "e743e90ff6d7986c38f4701523aae55d2513424378a4cb39b1bb99b0554b6088",
+  "replay_report_sha256": "e307a9fb721c44d09dbb96b9534dddd3f959541f7aec15c47d875ddba6dc0d35",
+  "candidate_report_sha256": "035d338b93c57f45c7850051639e27128e8590a5ccdb557c98779502e37d1c4f"
+}

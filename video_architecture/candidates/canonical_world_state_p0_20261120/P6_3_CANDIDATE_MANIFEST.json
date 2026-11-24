@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "candidate": "P6.3",
+  "status": "offline_candidate_validated_not_deployed",
+  "parent": "P6.2",
+  "production_imported": false,
+  "production_switch_changed": false,
+  "server_restarted": false,
+  "mcp_changed": false,
+  "changes": [
+    "merge authoritative entity_registry names into already-declared visual prop rows by exact stable ID",
+    "recognize bare scene-space references only when a traversal action is explicit",
+    "resolve allowlisted character body-part references only with participant-ID evidence",
+    "uniquely bind mismatched shot zone IDs using explicit shot location; ambiguous ties block; unmatched locations remain unresolved/advisory to preserve P6.2 pass behavior"
+  ],
+  "validation": {
+    "p6_3_specific_tests": 9,
+    "full_candidate_suite_tests": 142,
+    "full_candidate_suite_skipped": 1,
+    "full_candidate_suite_status": "OK",
+    "six_task_comparison": "all source task files unchanged; no regression on existing P6.2 passing samples",
+    "live_failure_sample_p1_blockers": {
+      "p6_1": 4,
+      "p6_2": 4,
+      "p6_3": 0
+    }
+  },
+  "side_effects": {
+    "provider_calls": 0,
+    "vision_calls": 0,
+    "video_calls": 0,
+    "video_jobs_created": 0,
+    "task_writes": 0,
+    "plan_writes": 0
+  },
+  "source_files_sha256": {
+    "legacy_adapter_p6_3.py": "b5839449859fb396a384c0667b8c8cc2d17c49287960443ad142ad7e0e6aee3e",
+    "offline_pipeline_p6_3.py": "f51e635af76a037c176216764522b1bc98b55298ca14141a8f16737ef505d1c1",
+    "tests/test_p6_3_adapter_enhancement.py": "400fccd4135f1a7a06c827614226f464f3dd6facd9a41f16eaf86b913a7424e4"
+  },
+  "replay_json_sha256": "1c4f8820a5a409b0dc376fb9894e84aa8d984fe5cdf11e870d7cd725a5c194bc",
+  "replay_report_sha256": "58006ebc733e9468ec673bd4ffe0a337fc314ef707c94298d3ea2eb0d91729ca",
+  "candidate_report_sha256": "c0275d0aa7ed91c43898026eeccfb4745bfbf8f30355c99ba73855e918b4542d"
+}

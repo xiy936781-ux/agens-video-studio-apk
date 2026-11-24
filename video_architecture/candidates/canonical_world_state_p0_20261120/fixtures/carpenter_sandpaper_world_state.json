@@ -1,0 +1,279 @@
+{
+  "schema_version": 1,
+  "canonical_facts": {
+    "schema_version": 1,
+    "entities": [
+      {
+        "id": "CHAR_001",
+        "kind": "character"
+      },
+      {
+        "id": "PROP_BOARD",
+        "kind": "prop"
+      },
+      {
+        "id": "PROP_SANDPAPER",
+        "kind": "tool"
+      }
+    ],
+    "locations": [
+      {
+        "id": "LOC_WORKBENCH"
+      },
+      {
+        "id": "LOC_TOOL_AREA"
+      }
+    ],
+    "coordinate_frames": [
+      {
+        "id": "FRAME_CARPENTER",
+        "origin_actor_id": "CHAR_001",
+        "orientation_owner_label": "木工师傅视角"
+      }
+    ],
+    "anchors": [
+      {
+        "id": "EDGE_A",
+        "entity_id": "PROP_BOARD",
+        "semantic_identity": "A短边",
+        "frame_id": "FRAME_CARPENTER",
+        "side_in_frame": "left",
+        "provenance": {
+          "source": "creative_brief"
+        }
+      },
+      {
+        "id": "EDGE_B",
+        "entity_id": "PROP_BOARD",
+        "semantic_identity": "B短边",
+        "frame_id": "FRAME_CARPENTER",
+        "side_in_frame": "right",
+        "provenance": {
+          "source": "creative_brief"
+        }
+      }
+    ],
+    "action_constraints": [
+      {
+        "id": "SAND_A",
+        "action": "sand",
+        "tool_id": "PROP_SANDPAPER",
+        "target_entity_id": "PROP_BOARD",
+        "target_anchor_id": "EDGE_A",
+        "must_occur": true,
+        "provenance": {
+          "source": "creative_brief"
+        }
+      }
+    ]
+  },
+  "beats": [
+    {
+      "id": "B_01",
+      "order": 1,
+      "shot_id": "SHOT_001",
+      "state_before": {
+        "objects": {
+          "PROP_BOARD": {
+            "holders": [],
+            "location_id": "LOC_WORKBENCH",
+            "orientation_anchor_id": null
+          },
+          "PROP_SANDPAPER": {
+            "holders": [],
+            "location_id": "LOC_TOOL_AREA",
+            "orientation_anchor_id": null
+          }
+        },
+        "actors": {
+          "CHAR_001": {
+            "location_id": "LOC_WORKBENCH",
+            "hands": {
+              "left": null,
+              "right": null
+            }
+          }
+        }
+      },
+      "state_after": {
+        "objects": {
+          "PROP_BOARD": {
+            "holders": [],
+            "location_id": "LOC_WORKBENCH",
+            "orientation_anchor_id": null
+          },
+          "PROP_SANDPAPER": {
+            "holders": [
+              {
+                "actor_id": "CHAR_001",
+                "hand": "right"
+              }
+            ],
+            "location_id": null,
+            "orientation_anchor_id": null
+          }
+        },
+        "actors": {
+          "CHAR_001": {
+            "location_id": "LOC_WORKBENCH",
+            "hands": {
+              "left": null,
+              "right": "PROP_SANDPAPER"
+            }
+          }
+        }
+      },
+      "operations": [
+        {
+          "type": "pick_up",
+          "entity_id": "PROP_SANDPAPER",
+          "actor_id": "CHAR_001",
+          "hand": "right",
+          "visible": true,
+          "evidence": "右手拿起砂纸"
+        }
+      ]
+    },
+    {
+      "id": "B_02",
+      "order": 2,
+      "shot_id": "SHOT_002",
+      "state_before": {
+        "objects": {
+          "PROP_BOARD": {
+            "holders": [],
+            "location_id": "LOC_WORKBENCH",
+            "orientation_anchor_id": null
+          },
+          "PROP_SANDPAPER": {
+            "holders": [
+              {
+                "actor_id": "CHAR_001",
+                "hand": "right"
+              }
+            ],
+            "location_id": null,
+            "orientation_anchor_id": null
+          }
+        },
+        "actors": {
+          "CHAR_001": {
+            "location_id": "LOC_WORKBENCH",
+            "hands": {
+              "left": null,
+              "right": "PROP_SANDPAPER"
+            }
+          }
+        }
+      },
+      "state_after": {
+        "objects": {
+          "PROP_BOARD": {
+            "holders": [],
+            "location_id": "LOC_WORKBENCH",
+            "orientation_anchor_id": null
+          },
+          "PROP_SANDPAPER": {
+            "holders": [
+              {
+                "actor_id": "CHAR_001",
+                "hand": "right"
+              }
+            ],
+            "location_id": null,
+            "orientation_anchor_id": null
+          }
+        },
+        "actors": {
+          "CHAR_001": {
+            "location_id": "LOC_WORKBENCH",
+            "hands": {
+              "left": null,
+              "right": "PROP_SANDPAPER"
+            }
+          }
+        }
+      },
+      "operations": [
+        {
+          "type": "use",
+          "action": "sand",
+          "tool_id": "PROP_SANDPAPER",
+          "actor_id": "CHAR_001",
+          "hand": "right",
+          "target_entity_id": "PROP_BOARD",
+          "target_anchor_id": "EDGE_A",
+          "visible": true,
+          "evidence": "砂纸沿A短边打磨"
+        }
+      ],
+      "camera_position": "相机位于木工左侧"
+    },
+    {
+      "id": "B_03",
+      "order": 3,
+      "shot_id": "SHOT_003",
+      "state_before": {
+        "objects": {
+          "PROP_BOARD": {
+            "holders": [],
+            "location_id": "LOC_WORKBENCH",
+            "orientation_anchor_id": null
+          },
+          "PROP_SANDPAPER": {
+            "holders": [
+              {
+                "actor_id": "CHAR_001",
+                "hand": "right"
+              }
+            ],
+            "location_id": null,
+            "orientation_anchor_id": null
+          }
+        },
+        "actors": {
+          "CHAR_001": {
+            "location_id": "LOC_WORKBENCH",
+            "hands": {
+              "left": null,
+              "right": "PROP_SANDPAPER"
+            }
+          }
+        }
+      },
+      "state_after": {
+        "objects": {
+          "PROP_BOARD": {
+            "holders": [],
+            "location_id": "LOC_WORKBENCH",
+            "orientation_anchor_id": null
+          },
+          "PROP_SANDPAPER": {
+            "holders": [],
+            "location_id": "LOC_WORKBENCH",
+            "orientation_anchor_id": null
+          }
+        },
+        "actors": {
+          "CHAR_001": {
+            "location_id": "LOC_WORKBENCH",
+            "hands": {
+              "left": null,
+              "right": null
+            }
+          }
+        }
+      },
+      "operations": [
+        {
+          "type": "put_down",
+          "entity_id": "PROP_SANDPAPER",
+          "actor_id": "CHAR_001",
+          "hand": "right",
+          "visible": true,
+          "evidence": "右手放下砂纸"
+        }
+      ]
+    }
+  ]
+}

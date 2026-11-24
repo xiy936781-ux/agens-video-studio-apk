@@ -42,10 +42,11 @@ WHITELIST_URL = "https://platform-outputs.agnes-ai.space/video/x.mp4"
 
 
 class _ProxyHandler(SERVER.H):
-    def __init__(self, path, token=VALID_TOKEN, range_header=None, jobs=None):
+    def __init__(self, path, token=VALID_TOKEN, range_header=None, jobs=None,
+                 command="GET"):
         self.path = path
         self.request_version = "HTTP/1.1"
-        self.command = "GET"
+        self.command = command
         self.client_address = ("127.0.0.1", 0)
         self.wfile = io.BytesIO()
         self._status_code = 200
@@ -73,7 +74,8 @@ class _ProxyHandler(SERVER.H):
         return json.loads(self.wfile.getvalue().decode() or "{}")
 
 
-def _seed_job(out_root, jid, long_=False, video_url=None):
+def _seed_job(out_root, jid, long_=False, video_url=None,
+              model="m", backend=None):
     """Write a jobs.json containing a single job and point SERVER.DATA there."""
     job = {
         "id": jid,
@@ -81,9 +83,11 @@ def _seed_job(out_root, jid, long_=False, video_url=None):
         "status": "succeeded" if video_url else "processing",
         "progress": 100 if video_url else 0,
         "video_url": video_url,
-        "model": "m",
+        "model": model,
         "prompt": "p",
     }
+    if backend:
+        job["backend"] = backend
     data_dir = out_root / "data"
     data_dir.mkdir(parents=True, exist_ok=True)
     (data_dir / "jobs.json").write_text(json.dumps({jid: job}))
@@ -111,6 +115,102 @@ class ProxyRouteTests(unittest.TestCase):
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_bytes(payload)
         return p
+
+    def _head(self, path, token=VALID_TOKEN, range_header=None):
+        h = _ProxyHandler(path, token=token, range_header=range_header,
+                          command="HEAD")
+        h.do_HEAD()
+        return h
+
+    def test_head_200_full_headers_no_body_and_ignores_range(self):
+        _seed_job(self.root, "jobA", video_url=WHITELIST_URL)
+        self._prewrite_proxy_cache("jobA")
+        h = self._head("/api/jobs/jobA/proxy", range_header="bytes=0-7")
+        self.assertEqual(h.status_code, 200)
+        self.assertEqual(h.wfile.getvalue(), b"")
+        self.assertEqual(h.sent_headers["Content-Type"], "video/mp4")
+        self.assertEqual(h.sent_headers["Accept-Ranges"], "bytes")
+        self.assertEqual(h.sent_headers["Content-Length"], "16")
+        self.assertIn("inline", h.sent_headers["Content-Disposition"])
+
+    def test_head_cache_miss_downloads_then_returns_headers_only(self):
+        _seed_job(self.root, "jobA", video_url=WHITELIST_URL)
+        with patch.object(SERVER, "download_segment_limited") as m_dl:
+            def fake_dl(url, dest, max_bytes=None):
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                dest.write_bytes(b"0123456789abcdef")
+                return {"ok": True, "error": None}
+            m_dl.side_effect = fake_dl
+            h = self._head("/api/jobs/jobA/proxy")
+        self.assertEqual(h.status_code, 200)
+        self.assertEqual(h.wfile.getvalue(), b"")
+        self.assertEqual(h.sent_headers["Content-Length"], "16")
+        m_dl.assert_called_once()
+
+    def test_head_cogvideox_ufileos_source_allowed(self):
+        _seed_job(
+            self.root, "cogHead",
+            video_url="https://maas-watermark-prod-new.cn-wlcb.ufileos.com/v/cog.mp4?sig=fake",
+            model="cogvideox-flash", backend="cogvideox-flash")
+        self._prewrite_proxy_cache("cogHead")
+        h = self._head("/api/jobs/cogHead/proxy")
+        self.assertEqual(h.status_code, 200, h.body_json())
+        self.assertEqual(h.sent_headers["Content-Type"], "video/mp4")
+
+    def test_get_cogvideox_ufileos_source_downloads_with_provider_policy(self):
+        _seed_job(
+            self.root, "cogGet",
+            video_url="https://another-region.ufileos.com/v/cog.mp4?sig=fake",
+            model="cogvideox-flash", backend="cogvideox-flash")
+        with patch.object(SERVER, "download_segment_limited") as m_dl:
+            def fake_dl(url, dest, max_bytes=None, provider=None):
+                self.assertEqual(provider, "cogvideox-flash")
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                dest.write_bytes(b"0123456789abcdef")
+                return {"ok": True, "error": None}
+            m_dl.side_effect = fake_dl
+            h = _ProxyHandler("/api/jobs/cogGet/proxy")
+            h.do_GET()
+        self.assertEqual(h.status_code, 200)
+        self.assertEqual(h.wfile.getvalue(), b"0123456789abcdef")
+        m_dl.assert_called_once()
+
+    def test_ufileos_source_rejected_for_non_cogvideox_job(self):
+        _seed_job(
+            self.root, "notCog",
+            video_url="https://maas-watermark-prod-new.cn-wlcb.ufileos.com/v/cog.mp4?sig=fake",
+            model="agnes-video-2.5")
+        h = self._head("/api/jobs/notCog/proxy")
+        self.assertEqual(h.status_code, 400)
+
+    def test_head_unknown_job_404_no_body(self):
+        h = self._head("/api/jobs/unknown/proxy")
+        self.assertEqual(h.status_code, 404)
+        self.assertEqual(h.wfile.getvalue(), b"")
+
+    def test_head_unauthorized_401_no_body(self):
+        h = self._head("/api/jobs/jobA/proxy", token="wrong-token")
+        self.assertEqual(h.status_code, 401)
+        self.assertEqual(h.wfile.getvalue(), b"")
+
+    def test_head_rejects_non_whitelisted_host(self):
+        _seed_job(self.root, "jobD", video_url="https://evil.com/x.mp4")
+        h = self._head("/api/jobs/jobD/proxy")
+        self.assertEqual(h.status_code, 400)
+        self.assertEqual(h.wfile.getvalue(), b"")
+
+    def test_head_download_failure_502_no_body(self):
+        _seed_job(self.root, "jobE", video_url=WHITELIST_URL)
+        with patch.object(SERVER, "download_segment_limited",
+                          return_value={"ok": False, "error": "timeout"}):
+            h = self._head("/api/jobs/jobE/proxy")
+        self.assertEqual(h.status_code, 502)
+        self.assertEqual(h.wfile.getvalue(), b"")
+
+    def test_head_other_routes_keep_501(self):
+        h = self._head("/api/jobs/jobA")
+        self.assertEqual(h.status_code, 501)
+        self.assertEqual(h.wfile.getvalue(), b"")
 
     def test_200_full_with_inline_and_accept_ranges(self):
         _seed_job(self.root, "jobA", video_url=WHITELIST_URL)

@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "rule_sets": [
+    {
+      "rule_set_id": "universal_video_v1",
+      "description": "Genre-independent baseline; no fixed duration, shot count, shot duration, or beat count.",
+      "rules": [
+        {
+          "rule_id": "project.required_fields",
+          "enabled": true,
+          "severity": "error",
+          "parameters": {}
+        },
+        {
+          "rule_id": "identity.unique_ids",
+          "enabled": true,
+          "severity": "error",
+          "parameters": {},
+          "depends_on": [
+            "project.required_fields"
+          ]
+        },
+        {
+          "rule_id": "timeline.duration_consistency",
+          "enabled": true,
+          "severity": "error",
+          "parameters": {
+            "tolerance_seconds": 0.001
+          },
+          "depends_on": [
+            "project.required_fields"
+          ]
+        },
+        {
+          "rule_id": "timeline.beat_timing_bounds",
+          "enabled": true,
+          "severity": "error",
+          "parameters": {
+            "tolerance_seconds": 0.001
+          },
+          "depends_on": [
+            "timeline.duration_consistency"
+          ]
+        },
+        {
+          "rule_id": "references.resolve",
+          "enabled": true,
+          "severity": "error",
+          "parameters": {},
+          "depends_on": [
+            "identity.unique_ids"
+          ]
+        },
+        {
+          "rule_id": "timeline.beat_coverage",
+          "enabled": false,
+          "severity": "error",
+          "parameters": {
+            "require_all_timed": true,
+            "require_contiguous": true,
+            "require_full_coverage": true
+          },
+          "depends_on": [
+            "timeline.beat_timing_bounds"
+          ]
+        }
+      ]
+    },
+    {
+      "rule_set_id": "agnes_long_video_legacy_v1",
+      "extends": "universal_video_v1",
+      "description": "Compatibility layer for the existing 30/60-second, 10-second-shot, three-beat workflow.",
+      "rules": [
+        {
+          "rule_id": "model.segment_capability",
+          "enabled": true,
+          "severity": "error",
+          "parameters": {},
+          "depends_on": [
+            "project.required_fields",
+            "workflow.duration_allowed"
+          ]
+        },
+        {
+          "rule_id": "workflow.duration_allowed",
+          "enabled": true,
+          "severity": "error",
+          "parameters": {
+            "allowed_durations_seconds": [
+              30,
+              60
+            ]
+          },
+          "depends_on": [
+            "project.required_fields"
+          ]
+        },
+        {
+          "rule_id": "workflow.fixed_shot_duration",
+          "enabled": true,
+          "severity": "error",
+          "parameters": {
+            "shot_duration_seconds": 10
+          },
+          "depends_on": [
+            "timeline.duration_consistency"
+          ]
+        },
+        {
+          "rule_id": "workflow.fixed_beat_count",
+          "enabled": true,
+          "severity": "error",
+          "parameters": {
+            "beats_per_shot": 3
+          },
+          "depends_on": [
+            "identity.unique_ids"
+          ]
+        },
+        {
+          "rule_id": "timeline.beat_coverage",
+          "enabled": true,
+          "severity": "error",
+          "parameters": {
+            "require_all_timed": true,
+            "require_contiguous": true,
+            "require_full_coverage": true
+          }
+        }
+      ]
+    }
+  ]
+}

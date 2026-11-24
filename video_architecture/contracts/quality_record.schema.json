@@ -1,0 +1,376 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.local/video/quality-record-1.0.json",
+  "title": "Evidence-bound video quality record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "protocol_version",
+    "project_id",
+    "entity_ref",
+    "artifact",
+    "status",
+    "checks",
+    "issues",
+    "evidence",
+    "continuity",
+    "review",
+    "record_sha256"
+  ],
+  "properties": {
+    "protocol_version": {
+      "const": "1.0"
+    },
+    "project_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9._:-]{0,127}$"
+    },
+    "entity_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "segment",
+            "project"
+          ]
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9._:-]{0,127}$"
+        }
+      }
+    },
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "artifact_id",
+        "sha256",
+        "end_frame_sha256"
+      ],
+      "properties": {
+        "artifact_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "end_frame_sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "status": {
+      "enum": [
+        "pass",
+        "review",
+        "fail",
+        "uncertain",
+        "error"
+      ]
+    },
+    "checks": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "enum": [
+          "pass",
+          "review",
+          "fail",
+          "uncertain"
+        ]
+      }
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "coverage_ok",
+        "manifest",
+        "first_pass_manifest",
+        "store_ref",
+        "persisted_frames",
+        "error"
+      ],
+      "properties": {
+        "coverage_ok": {
+          "type": "boolean"
+        },
+        "manifest": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "first_pass_manifest": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "store_ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "persisted_frames": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "error": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "continuity": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "required",
+        "from_segment_id",
+        "to_segment_id",
+        "status",
+        "previous_end_frame_sha256",
+        "manifest_boundary_sha256",
+        "boundary_hash_matches_predecessor"
+      ],
+      "properties": {
+        "required": {
+          "type": "boolean"
+        },
+        "from_segment_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "to_segment_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "enum": [
+            "pass",
+            "not_required",
+            "review",
+            "fail",
+            "uncertain"
+          ]
+        },
+        "previous_end_frame_sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "manifest_boundary_sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "boundary_hash_matches_predecessor": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    "review": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "review_passes",
+        "reviewer_model",
+        "human_review_required",
+        "delivery_blocked"
+      ],
+      "properties": {
+        "review_passes": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "reviewer_model": {
+          "type": "string"
+        },
+        "human_review_required": {
+          "type": "boolean"
+        },
+        "delivery_blocked": {
+          "type": "boolean"
+        }
+      }
+    },
+    "record_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "pass"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "checks": {
+            "minProperties": 6,
+            "additionalProperties": {
+              "const": "pass"
+            }
+          },
+          "evidence": {
+            "properties": {
+              "coverage_ok": {
+                "const": true
+              },
+              "store_ref": {
+                "type": "string",
+                "minLength": 1
+              },
+              "persisted_frames": {
+                "type": "array",
+                "minItems": 3
+              }
+            }
+          },
+          "review": {
+            "properties": {
+              "human_review_required": {
+                "const": false
+              },
+              "delivery_blocked": {
+                "const": false
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "continuity": {
+            "properties": {
+              "required": {
+                "const": false
+              }
+            },
+            "required": [
+              "required"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "continuity"
+        ]
+      },
+      "then": {
+        "properties": {
+          "continuity": {
+            "properties": {
+              "status": {
+                "const": "not_required"
+              },
+              "previous_end_frame_sha256": {
+                "type": "null"
+              },
+              "manifest_boundary_sha256": {
+                "type": "null"
+              },
+              "boundary_hash_matches_predecessor": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "pass"
+          },
+          "continuity": {
+            "properties": {
+              "required": {
+                "const": true
+              }
+            },
+            "required": [
+              "required"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "status",
+          "continuity"
+        ]
+      },
+      "then": {
+        "properties": {
+          "continuity": {
+            "properties": {
+              "status": {
+                "const": "pass"
+              },
+              "previous_end_frame_sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "manifest_boundary_sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "boundary_hash_matches_predecessor": {
+                "const": true
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

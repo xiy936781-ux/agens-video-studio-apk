@@ -17,3 +17,32 @@ backups/
 *.before_*
 *.longvideo_storyboard_*
 *.merge_idempotency_*
+
+# --- 本机私有快照 / 运行控制文件（不入库）---
+.agens-backups/
+.backups/
+.deploy-backups/
+.gitphase1backups/
+.restart-logs/
+context/
+.server.pid
+*.pid
+*.tar.gz
+*.bak-*
+*.pre-*
+*.before-*
+*.broken-*
+*.deploy-*
+
+# --- 一次性候选工作树（不属于当前运行依赖）---
+.controlled_qa_compact_candidate_*/
+.final_human_review_accept_candidate_*/
+.narrative_accept_candidate_*/
+.offline-keyframe-upgrade-*/
+.qa_*_candidate_*/
+director_ai2_phase3_candidate/
+phase3_candidate/
+docs/REPAIR_BRIEF_*.md
+
+# 注意：不要忽略 director_ai2_candidate/ 或 video_architecture/candidates/；
+# 当前 server.py 会导入其中的部分运行模块，需在正式源码整理时单独纳入。

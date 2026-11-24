@@ -4,8 +4,8 @@ Verifies that:
   1. call() raises RuntimeError with a category-prefixed, sanitized message
      for HTTP errors, timeouts, and network failures.
   2. _sanitize_call_error never includes API keys, tokens, or URL query params.
-  3. The long-video segment creation loop preserves the category-prefixed
-     error into segments[i]["error"] and seg_job["error"].
+  3. Long-video parent jobs persist their complete segment queue before any
+     upstream create request is attempted.
 
 No real network calls or upstream Agnes API are made.
 """
@@ -65,6 +65,20 @@ class SanitizeCallErrorTests(unittest.TestCase):
         msg = SERVER._sanitize_call_error(err, timeout=90)
         self.assertIn("http_error", msg)
         self.assertIn("429", msg)
+
+    def test_call_preserves_retry_after_without_response_body(self):
+        secret = "BODY-MUST-NOT-ESCAPE"
+        err = urllib.error.HTTPError(
+            "https://example.com/private?token=hidden", 429, "Too Many Requests",
+            {"Retry-After": "37"}, io.BytesIO(secret.encode()))
+        with patch("urllib.request.urlopen", side_effect=err):
+            with self.assertRaises(SERVER.UpstreamHTTPError) as caught:
+                SERVER.call("POST", "https://example.com/private?token=hidden", "secret-token", {"prompt": "x"})
+        self.assertEqual(caught.exception.status_code, 429)
+        self.assertEqual(caught.exception.retry_after_seconds, 37)
+        self.assertNotIn(secret, str(caught.exception))
+        self.assertNotIn("hidden", str(caught.exception))
+        self.assertNotIn("secret-token", str(caught.exception))
 
     def test_http_error_401(self):
         err = urllib.error.HTTPError(
@@ -194,107 +208,43 @@ class CallErrorClassificationTests(unittest.TestCase):
 # ---------------------------------------------------------------------------
 # Long-video segment creation loop — error preservation
 # ---------------------------------------------------------------------------
-class SegmentCreationErrorTests(unittest.TestCase):
-    """When a segment's call() fails, the error must carry a category prefix."""
-
+class SegmentQueuePersistenceTests(unittest.TestCase):
+    """Long-video creation persists its complete queue before upstream work."""
     def _build_handler(self, body_dict):
-        """Return an H-subclass instance ready for do_POST on /api/jobs."""
         tmp = Path(tempfile.mkdtemp(prefix="agnes_seg_post_"))
-        (tmp / "data").mkdir()
-        (tmp / "outputs").mkdir()
-        # Seed config so the route proceeds past the "no upstream key" guard.
+        (tmp / "data").mkdir(); (tmp / "outputs").mkdir()
         (tmp / "data" / "config.json").write_text(json.dumps({"token": "sk-upstream-test"}))
-
         class _H(SERVER.H):
             def __init__(self):
-                self.path = "/api/jobs"
-                self.request_version = "HTTP/1.1"
-                self.command = "POST"
-                self.client_address = ("127.0.0.1", 0)
-                self.wfile = io.BytesIO()
-                self._status_code = 200
-                self.sent_headers = {}
-                payload = json.dumps(body_dict).encode()
-                self.headers = {
-                    "Authorization": "Bearer test-web-token",
-                    "Content-Length": str(len(payload)),
-                }
+                self.path = "/api/jobs"; self.request_version = "HTTP/1.1"; self.command = "POST"
+                self.client_address = ("127.0.0.1", 0); self.wfile = io.BytesIO(); self._status_code = 200
+                self.sent_headers = {}; payload = json.dumps(body_dict).encode()
+                self.headers = {"Authorization": "Bearer test-web-token", "Content-Length": str(len(payload))}
                 self.rfile = io.BytesIO(payload)
-
-            def send_response(self, code):
-                self._status_code = code
-
-            def send_header(self, key, value):
-                self.sent_headers[key] = value
-
-            def end_headers(self):
-                pass
-
-        handler = _H()
-        return handler, tmp
-
-    def test_all_segments_fail_preserves_http_error_category(self):
-        """Simulate call() raising HTTP 402 for every segment -> segments error
-        must contain 'http_error' and '402'."""
-        handler, tmp = self._build_handler({
-            "prompt": "test prompt",
-            "model": "agnes-video-2.5-flash",
-            "target_seconds": 60,
-        })
-
-        saved_data = SERVER.DATA
-        saved_out = SERVER.OUT
-        saved_cfg = SERVER.CFG
-        SERVER.DATA = tmp / "data"
-        SERVER.OUT = tmp / "outputs"
-        SERVER.CFG = tmp / "data" / "config.json"
-
-        def _fake_call_402(method, url, token, body=None, timeout=90):
-            raise RuntimeError("http_error: HTTP 402")
-
+            def send_response(self, code): self._status_code = code
+            def send_header(self, key, value): self.sent_headers[key] = value
+            def end_headers(self): pass
+        return _H(), tmp
+    def _create(self, seconds):
+        handler, tmp = self._build_handler({"prompt": "test prompt with three clear beats", "model": "agnes-video-2.5-flash", "target_seconds": seconds})
+        saved = (SERVER.DATA, SERVER.OUT, SERVER.CFG)
+        SERVER.DATA, SERVER.OUT, SERVER.CFG = tmp / "data", tmp / "outputs", tmp / "data" / "config.json"
         try:
-            with patch.object(SERVER, "call", side_effect=_fake_call_402):
+            with patch.object(SERVER, "call") as mock_call:
                 handler.do_POST()
-
-            self.assertEqual(handler._status_code, 502)
+                self.assertEqual(mock_call.call_count, 0, "route must not synchronously submit upstream creates")
+            self.assertEqual(handler._status_code, 201)
             body = json.loads(handler.wfile.getvalue().decode())
-            self.assertIn("error", body)
-            self.assertIn("所有分段创建均失败", body["error"])
+            self.assertTrue(body["long"])
+            self.assertEqual(len(body["segments"]), seconds // SERVER.SEGMENT_SECONDS)
+            self.assertTrue(all(x["status"] == "pending_creation" for x in body["segments"]))
+            persisted = SERVER.jobs_load()[body["id"]]
+            self.assertEqual([x["status"] for x in persisted["segments"]], ["pending_creation"] * (seconds // SERVER.SEGMENT_SECONDS))
+            self.assertTrue(all(x["create_attempts"] == 0 for x in persisted["segments"]))
         finally:
-            SERVER.DATA = saved_data
-            SERVER.OUT = saved_out
-            SERVER.CFG = saved_cfg
-
-    def test_segment_timeout_preserves_timeout_category(self):
-        """Simulate call() raising a timeout -> segments error must contain 'timeout'."""
-        handler, tmp = self._build_handler({
-            "prompt": "test prompt",
-            "model": "agnes-video-2.5-flash",
-            "target_seconds": 30,
-        })
-
-        saved_data = SERVER.DATA
-        saved_out = SERVER.OUT
-        saved_cfg = SERVER.CFG
-        SERVER.DATA = tmp / "data"
-        SERVER.OUT = tmp / "outputs"
-        SERVER.CFG = tmp / "data" / "config.json"
-
-        def _fake_call_timeout(method, url, token, body=None, timeout=90):
-            raise RuntimeError("timeout: request exceeded 90s deadline")
-
-        try:
-            with patch.object(SERVER, "call", side_effect=_fake_call_timeout):
-                handler.do_POST()
-
-            self.assertEqual(handler._status_code, 502)
-            body = json.loads(handler.wfile.getvalue().decode())
-            self.assertIn("error", body)
-            self.assertIn("所有分段创建均失败", body["error"])
-        finally:
-            SERVER.DATA = saved_data
-            SERVER.OUT = saved_out
-            SERVER.CFG = saved_cfg
+            SERVER.DATA, SERVER.OUT, SERVER.CFG = saved
+    def test_30_second_parent_persisted_before_any_create(self): self._create(30)
+    def test_60_second_parent_persisted_before_any_create(self): self._create(60)
 
 
 # ---------------------------------------------------------------------------

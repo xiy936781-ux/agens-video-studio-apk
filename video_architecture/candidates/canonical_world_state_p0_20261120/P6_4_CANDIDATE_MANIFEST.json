@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "candidate": "P6.4",
+  "status": "offline_candidate_validated_not_deployed",
+  "parent": "P6.3",
+  "production_imported": false,
+  "production_switch_changed": false,
+  "server_restarted": false,
+  "mcp_changed": false,
+  "changes": [
+    "detect cross-zone character movement claimed in route but absent from timed action_beats",
+    "detect destination already present in world_state_before before a later visible movement beat",
+    "track only explicitly known hand/object states; unknown wording remains unknown",
+    "validate explicit prop pickups, releases and same-beat holder handovers",
+    "emit non-mutating exact-copy proposals for semantically equivalent boundary wording"
+  ],
+  "validation": {
+    "p6_4_specific_tests": 9,
+    "full_candidate_suite_tests": 151,
+    "full_candidate_suite_skipped": 1,
+    "full_candidate_suite_status": "OK",
+    "six_task_replay": "all source task files/plans unchanged",
+    "live_failure_task_p4": "blocked_missing_visible_cross_zone_move",
+    "secondary_hidden_pickup_task": "4018cfff7f324e4a8952e31aa4db1590",
+    "older_coffee_task_dee895": "pass_no_false_handover_or_wrist_umbrella_alert"
+  },
+  "side_effects": {
+    "provider_calls": 0,
+    "vision_calls": 0,
+    "video_calls": 0,
+    "video_jobs_created": 0,
+    "task_writes": 0,
+    "plan_writes": 0
+  },
+  "source_files_sha256": {
+    "cross_shot_continuity_p6_4.py": "d5a499457729e9af3b471b99ce0b663fd05bb287700bba1989cea736ed027851",
+    "offline_pipeline_p6_4.py": "9af0f20ac220df506d17a4b490a8a067a471ae48cf7e1d586bd51e4604aa1ddd",
+    "tests/test_p6_4_continuity.py": "d78b1298044ccf280b9c9d4d28efe7c23ba2cb472e282e568e4f626a11d4f5ee"
+  },
+  "replay_json_sha256": "c51f0820783c91f8b38764385e72780218ddafa32b672b31877bf06fc10b37fb",
+  "replay_report_sha256": "9825d2f39b52a80d276bac21212f2d46afdc563daff5f674e43dd5c6270f738a",
+  "candidate_report_sha256": "cca3d66cddda637007d9db656f040a7fc93acb4f37a2fe223471257ad3d83f1e"
+}

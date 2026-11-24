@@ -1,0 +1,20 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "$id":"urn:termux-ai-video-studio:canonical-shadow-patch:1",
+  "title":"Canonical shadow repair patch",
+  "type":"object",
+  "required":["transaction_version","patch_format","base_plan_sha256","target_issue_codes","operations"],
+  "properties":{
+    "transaction_version":{"const":1},
+    "patch_format":{"const":"canonical_shadow_patch_v1"},
+    "base_plan_sha256":{"type":"string","pattern":"^[a-f0-9]{64}$"},
+    "target_issue_codes":{"type":"array","minItems":1,"uniqueItems":true,"items":{"type":"string","minLength":1}},
+    "operations":{"type":"array","minItems":1,"items":{"type":"object","required":["op","target","expected_before_sha256","value"],"properties":{
+      "op":{"const":"set"},
+      "target":{"type":"object","required":["shot_id","shot_number","path"],"properties":{"shot_id":{"type":"string","minLength":1},"shot_number":{"type":"integer","minimum":1},"path":{"type":"string","minLength":1}},"additionalProperties":false},
+      "expected_before_sha256":{"type":"string","pattern":"^[a-f0-9]{64}$"},
+      "value":{"type":"string","minLength":1,"maxLength":12000}
+    },"additionalProperties":false}}
+  },
+  "additionalProperties":false
+}

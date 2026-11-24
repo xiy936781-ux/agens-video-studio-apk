@@ -1,0 +1,12 @@
+{
+  "schema": "p5_import_path_fix_v1",
+  "base_sha256": "913b04fe24ff6caf05332bac958a255c34a97a268dc74fb18c6f94b71a0a006b",
+  "candidate_sha256": "749916de1b0cc998ef464f1a44c9230fc12a4371c17d42b5ed0df7c12c0067af",
+  "staged_file": "server.py.p5-import-fix.stage",
+  "patch": "video_architecture/candidates/canonical_world_state_p0_20261120/P5_IMPORT_PATH_FIX.patch",
+  "change": "Add the candidate module directory to sys.path immediately before the P5 package import.",
+  "production_flag_unchanged": true,
+  "restart_required": true,
+  "base_file": "server.py.p5-import-fix-predeploy_20261120_223821.bak",
+  "live_file": "server.py"
+}

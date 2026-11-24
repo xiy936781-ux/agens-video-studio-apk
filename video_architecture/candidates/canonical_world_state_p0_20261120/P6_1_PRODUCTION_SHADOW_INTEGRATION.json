@@ -1,0 +1,47 @@
+{
+  "change": "P6.1 production shadow comparison integration",
+  "backup_dir": ".deploy-backups/p6-1-shadow-integration-20261120_234934",
+  "predeploy_sha256": {
+    "server.py": "a323815b7b20f1c3139be8adbb6ad6e14349d27e3e97d2623d6b9341e9f7710e",
+    "video_architecture/candidates/canonical_world_state_p0_20261120/shadow_sink.py": "72bd540138ed373646cdb34dc0cbd7782966bc94bca94f480948bca1cc1bb347",
+    "video_architecture/candidates/canonical_world_state_p0_20261120/offline_pipeline_p6.py": "fc83a279ea523dd724bd0000ae7b644d50378839fa536c42c09b18082bfcff1b",
+    "video_architecture/candidates/canonical_world_state_p0_20261120/legacy_adapter_p6.py": "997439bc672a828150ec2cdde37d56eb3c71116a472e1a1183ac5c75b346593a",
+    "video_architecture/candidates/canonical_world_state_p0_20261120/offline_pipeline_p6_1.py": "a181c306ca2277532c6d532e7d5b8dd43e1908404735e1b1710cdc621dffcf39",
+    "video_architecture/candidates/canonical_world_state_p0_20261120/legacy_adapter_p6_1.py": "e14800e15ecf6953da1942964b10dfabf7b2f0a2dc2fc7feb2e81b6a2d2b4c11"
+  },
+  "postdeploy_sha256": {
+    "server.py": "3fe37a9df55080ec1a015f2e8eb4e745c06f31ba73095361c54bd60bd420278c",
+    "video_architecture/candidates/canonical_world_state_p0_20261120/shadow_sink.py": "90c9f6da5f29561d0079d4c45e3f4c750279aa447aea665f42c269fa444e60f0",
+    "video_architecture/candidates/canonical_world_state_p0_20261120/offline_pipeline_p6.py": "fc83a279ea523dd724bd0000ae7b644d50378839fa536c42c09b18082bfcff1b",
+    "video_architecture/candidates/canonical_world_state_p0_20261120/legacy_adapter_p6.py": "997439bc672a828150ec2cdde37d56eb3c71116a472e1a1183ac5c75b346593a",
+    "video_architecture/candidates/canonical_world_state_p0_20261120/offline_pipeline_p6_1.py": "a181c306ca2277532c6d532e7d5b8dd43e1908404735e1b1710cdc621dffcf39",
+    "video_architecture/candidates/canonical_world_state_p0_20261120/legacy_adapter_p6_1.py": "e14800e15ecf6953da1942964b10dfabf7b2f0a2dc2fc7feb2e81b6a2d2b4c11"
+  },
+  "feature_flags": {
+    "ai_director_p5_shadow_enabled": "true",
+    "ai_director_p6_shadow_enabled": "true",
+    "ai_director_p6_1_shadow_enabled": "true; independently enabled via authenticated config API after restart"
+  },
+  "comparison_behavior": "when P6.1 is enabled, write paired P6 baseline and P6.1 events for each normal director completion",
+  "validation": {
+    "candidate_tests": "121 total; 120 passed; 1 historical exact-base test skipped",
+    "workbench_offline_regression": "465 passed"
+  },
+  "production_director_tasks_created": 0,
+  "provider_calls": 0,
+  "vision_calls": 0,
+  "video_calls": 0,
+  "video_jobs_created": 0,
+  "five_review_or_delivery_gate_modified": false,
+  "deployment": {
+    "service_pid": "19704",
+    "home_http": 200,
+    "unauthorized_api_http": "401",
+    "config_http": 200,
+    "jobs_http": 200,
+    "video_job_count": 42,
+    "active_director_tasks": 0,
+    "preexisting_shadow_events": 2,
+    "first_p6_1_production_event": "pending next natural director completion"
+  }
+}

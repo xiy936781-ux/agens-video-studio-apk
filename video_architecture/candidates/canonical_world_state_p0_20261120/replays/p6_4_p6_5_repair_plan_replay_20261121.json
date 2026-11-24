@@ -1,0 +1,350 @@
+{
+  "schema_version": 1,
+  "mode": "offline_read_only_p6_4_to_p6_5_repair_plan_replay",
+  "candidate": "P6.5",
+  "tasks": [
+    {
+      "task_id": "972ea1d20ac74a768a22953fa123f9e7",
+      "historical_state": "failed",
+      "p6_4_status": "pass",
+      "p6_4_issue_codes": [],
+      "p6_5_status": "no_repair_needed",
+      "p6_5_plan_count": 0,
+      "plans": [],
+      "package_validation": {
+        "status": "pass",
+        "errors": [],
+        "plan_count": 0,
+        "source_plan_sha256": "549fef2e114d5d4f7aec27363a4c984f4ef1f22eb80d0cc82a4386122f30dc57"
+      },
+      "source_task_sha256_before": "cce5d939022c029ebc7d610393e2b6e37e7a5ca30834c4e984cdc942fa27838e",
+      "source_task_sha256_after": "cce5d939022c029ebc7d610393e2b6e37e7a5ca30834c4e984cdc942fa27838e",
+      "source_task_unchanged": true,
+      "source_plan_unchanged": true
+    },
+    {
+      "task_id": "3f29a353810c46379f00c9165c0e9f75",
+      "historical_state": "failed",
+      "p6_4_status": "pass",
+      "p6_4_issue_codes": [],
+      "p6_5_status": "no_repair_needed",
+      "p6_5_plan_count": 0,
+      "plans": [],
+      "package_validation": {
+        "status": "pass",
+        "errors": [],
+        "plan_count": 0,
+        "source_plan_sha256": "aa4e80d7dd9fc6c647686611937be2a4dece44d04aee043bd743fe6126f358ca"
+      },
+      "source_task_sha256_before": "c2742376985277ca05cb407e4cb0f6ec0aa944f64bbce13223d1481fcc2ba5ff",
+      "source_task_sha256_after": "c2742376985277ca05cb407e4cb0f6ec0aa944f64bbce13223d1481fcc2ba5ff",
+      "source_task_unchanged": true,
+      "source_plan_unchanged": true
+    },
+    {
+      "task_id": "f68b985052b646ee99edbd13c8d69251",
+      "historical_state": "failed",
+      "p6_4_status": "pass",
+      "p6_4_issue_codes": [],
+      "p6_5_status": "no_repair_needed",
+      "p6_5_plan_count": 0,
+      "plans": [],
+      "package_validation": {
+        "status": "pass",
+        "errors": [],
+        "plan_count": 0,
+        "source_plan_sha256": "7e7d45906ee9e35d01d387e840cb69da3817080830231d8bb29bdbefdfc03c5d"
+      },
+      "source_task_sha256_before": "b57dcb2e016c1f713453826993e6a096db4adfd962289ed17678dc7a7896d387",
+      "source_task_sha256_after": "b57dcb2e016c1f713453826993e6a096db4adfd962289ed17678dc7a7896d387",
+      "source_task_unchanged": true,
+      "source_plan_unchanged": true
+    },
+    {
+      "task_id": "4018cfff7f324e4a8952e31aa4db1590",
+      "historical_state": "failed",
+      "p6_4_status": "blocked",
+      "p6_4_issue_codes": [
+        "continuity.prop_pickup_without_visible_contact"
+      ],
+      "p6_5_status": "manual_repair_plans_ready",
+      "p6_5_plan_count": 1,
+      "plans": [
+        {
+          "repair_id": "P65-a1997ecdcc97a85d5c2c",
+          "issue_code": "continuity.prop_pickup_without_visible_contact",
+          "title": "补齐道具取用动作",
+          "status": "awaiting_director_authored_content",
+          "execution_mode": "proposal_only_no_auto_apply",
+          "evidence": {
+            "code": "continuity.prop_pickup_without_visible_contact",
+            "severity": "blocking",
+            "shot": 1,
+            "beat": 3,
+            "prop_id": "PROP_002",
+            "acquired_by": [
+              [
+                "CHAR_002",
+                "left_hand"
+              ],
+              [
+                "CHAR_002",
+                "right_hand"
+              ]
+            ]
+          },
+          "source_plan_sha256": "1cec64ef8115d0eca95961c50f22385d101d4dc15c9110f30e1031286b80b559",
+          "field_scope": {
+            "required_paths": [
+              "shots[0].action_beats[2].action",
+              "shots[0].action_beats[2].visible_result",
+              "shots[0].action_beats[2].world_state_delta",
+              "shots[0].action_steps",
+              "shots[0].beat_schedule",
+              "shots[0].visual_prompt"
+            ],
+            "optional_paths": [
+              "shots[0].action_beats[2].hand_tool_state",
+              "shots[0].world_state_before",
+              "shots[0].world_state_after",
+              "shots[0].state_contract"
+            ],
+            "forbidden_roots": [
+              "task",
+              "input",
+              "owner_sha256",
+              "fingerprint",
+              "ai_quality_gate",
+              "ai_director_team",
+              "ai_director_diagnostics",
+              "legacy_rule_diagnostics"
+            ]
+          },
+          "authoring_instruction": "在指定节拍明确展示角色如何接触并取得道具（如从台面拿起）；同步动作、可见结果、世界状态变化、手部状态及视觉提示。不得凭空改变道具来源或手部归属。",
+          "required_user_checks": [
+            "必须出现可见接触/取得动作，而非只把 after 状态改成持有",
+            "before/during/after 手部状态与道具持有人一致",
+            "道具此前所在位置有证据支持"
+          ],
+          "preconditions": [
+            "原始来源文件与方案哈希未变化",
+            "导演确认问题对应的物理/叙事事实",
+            "所修改字段全部位于 field_scope 白名单"
+          ],
+          "postconditions": [
+            "重新运行 P6.4 连续性检查",
+            "重新运行 P0-P4 全链路候选验证",
+            "五审仍须全部通过；本提案不签发视频凭据"
+          ],
+          "rollback": {
+            "triggers": [
+              "来源哈希发生变化",
+              "新增/加重任何阻断",
+              "动作时间越界/重叠",
+              "角色或道具状态与原始证据冲突",
+              "任何修改超出字段白名单"
+            ],
+            "method": "丢弃候选副本并恢复原始 plan 快照；不回写生产文件",
+            "source_plan_sha256": "1cec64ef8115d0eca95961c50f22385d101d4dc15c9110f30e1031286b80b559"
+          }
+        }
+      ],
+      "package_validation": {
+        "status": "pass",
+        "errors": [],
+        "plan_count": 1,
+        "source_plan_sha256": "1cec64ef8115d0eca95961c50f22385d101d4dc15c9110f30e1031286b80b559"
+      },
+      "source_task_sha256_before": "85c05a8906c4c798711bd4dbdff5ccc4b6802b31bf8960da184f6ed7f1e3da29",
+      "source_task_sha256_after": "85c05a8906c4c798711bd4dbdff5ccc4b6802b31bf8960da184f6ed7f1e3da29",
+      "source_task_unchanged": true,
+      "source_plan_unchanged": true
+    },
+    {
+      "task_id": "dee895fe2ecb4c85b07a58f2bca5127f",
+      "historical_state": "failed",
+      "p6_4_status": "pass",
+      "p6_4_issue_codes": [],
+      "p6_5_status": "no_repair_needed",
+      "p6_5_plan_count": 0,
+      "plans": [],
+      "package_validation": {
+        "status": "pass",
+        "errors": [],
+        "plan_count": 0,
+        "source_plan_sha256": "24f92ef2730c4e0cca4833d8a983321784e51d3a155f0cf8dc7c7405c011aa48"
+      },
+      "source_task_sha256_before": "377a268da875c15903af25b3c0681c73e340aa41c3d573a6ad5e150be3605847",
+      "source_task_sha256_after": "377a268da875c15903af25b3c0681c73e340aa41c3d573a6ad5e150be3605847",
+      "source_task_unchanged": true,
+      "source_plan_unchanged": true
+    },
+    {
+      "task_id": "c7b6d84f966344779098c9f205b71693",
+      "historical_state": "failed",
+      "p6_4_status": "blocked",
+      "p6_4_issue_codes": [
+        "continuity.cross_zone_move_not_visible"
+      ],
+      "p6_5_status": "manual_repair_plans_ready",
+      "p6_5_plan_count": 1,
+      "plans": [
+        {
+          "repair_id": "P65-e7c05c159e991cc82c41",
+          "issue_code": "continuity.cross_zone_move_not_visible",
+          "title": "补齐角色跨区走位",
+          "status": "awaiting_director_authored_content",
+          "execution_mode": "proposal_only_no_auto_apply",
+          "evidence": {
+            "code": "continuity.cross_zone_move_not_visible",
+            "severity": "blocking",
+            "previous_shot": 2,
+            "shot": 3,
+            "participant_id": "CHAR_001",
+            "from_zone": "ZONE_ENTRY",
+            "to_zone": "ZONE_COUNTER",
+            "route_from_previous": "承接上一镜头（shot_number=2）结束状态：店员（CHAR_002）站在吧台内侧前缘，左手托住杯底左侧，右手扶住杯身右侧，PROP_CUP静止在吧台边缘交接区，目光温和注视前方。CHAR_001从入口区域（ZONE_ENTRY）走近吧台（ZONE_BAR），跨越区域移动，路径为从店内入口区走向吧台前方交接区，在镜头开始时已到达吧台边缘，准备接取咖啡。摄影机剪辑切换至吧台区域，人物完成跨区移动后进入画面。",
+            "opening_state": "客人（CHAR_001）走近吧台，店员（CHAR_002）递出咖啡杯",
+            "world_state_before": "位于吧台边缘交接区前方，双手自然下垂空手，面向吧台",
+            "arrival_already_claimed_at_opening": true
+          },
+          "source_plan_sha256": "04937b5fbd11db05190571ca180a735a385a0246eca0828b6c77b811bc5266cd",
+          "field_scope": {
+            "required_paths": [
+              "shots[2].action_beats",
+              "shots[2].action_steps",
+              "shots[2].beat_schedule",
+              "shots[2].visual_prompt",
+              "shots[2].opening_state",
+              "shots[2].route_from_previous",
+              "shots[2].world_state_before.CHAR_001",
+              "shots[2].state_contract.character_start",
+              "shots[2].state_contract.cut_in_anchor"
+            ],
+            "optional_paths": [
+              "shots[2].framing",
+              "shots[2].camera_position",
+              "shots[2].camera_movement",
+              "shots[2].composition"
+            ],
+            "forbidden_roots": [
+              "task",
+              "input",
+              "owner_sha256",
+              "fingerprint",
+              "ai_quality_gate",
+              "ai_director_team",
+              "ai_director_diagnostics",
+              "legacy_rule_diagnostics"
+            ]
+          },
+          "authoring_instruction": "导演必须决定真实路径、可见动作和时间预算；在交接动作前加入含角色 ID、移动动词、起止区域及明确时间的可见节拍，并同步动作步骤、节拍表和视觉提示。当前开场/世界状态须仍位于起点，不能预先写成已到达吧台。",
+          "required_user_checks": [
+            "新增走位节拍必须处于任何端杯/接杯等身体交互之前",
+            "节拍起止时间须在镜头时长内且不重叠",
+            "opening_state 与 world_state_before 不得提前声明到达终点",
+            "执行 P6.4 后 cross_zone_move_not_visible 与 opening_state_preempts_movement 均应消失"
+          ],
+          "preconditions": [
+            "原始来源文件与方案哈希未变化",
+            "导演确认问题对应的物理/叙事事实",
+            "所修改字段全部位于 field_scope 白名单"
+          ],
+          "postconditions": [
+            "重新运行 P6.4 连续性检查",
+            "重新运行 P0-P4 全链路候选验证",
+            "五审仍须全部通过；本提案不签发视频凭据"
+          ],
+          "rollback": {
+            "triggers": [
+              "来源哈希发生变化",
+              "新增/加重任何阻断",
+              "动作时间越界/重叠",
+              "角色或道具状态与原始证据冲突",
+              "任何修改超出字段白名单"
+            ],
+            "method": "丢弃候选副本并恢复原始 plan 快照；不回写生产文件",
+            "source_plan_sha256": "04937b5fbd11db05190571ca180a735a385a0246eca0828b6c77b811bc5266cd"
+          }
+        }
+      ],
+      "package_validation": {
+        "status": "pass",
+        "errors": [],
+        "plan_count": 1,
+        "source_plan_sha256": "04937b5fbd11db05190571ca180a735a385a0246eca0828b6c77b811bc5266cd"
+      },
+      "source_task_sha256_before": "32b5ad25434690d58f0721e8bc85a1590766e3881eabcd5c6b98db1196b8e3c1",
+      "source_task_sha256_after": "32b5ad25434690d58f0721e8bc85a1590766e3881eabcd5c6b98db1196b8e3c1",
+      "source_task_unchanged": true,
+      "source_plan_unchanged": true
+    }
+  ],
+  "all_source_tasks_unchanged": true,
+  "authored_repair_sandbox": {
+    "type": "illustrative_human_authored_sandbox_only",
+    "not_a_recommendation_or_automatic_patch": true,
+    "task_id": "c7b6d84f966344779098c9f205b71693",
+    "p0_to_p4_stage_status": {
+      "P0_facts_and_world_state": "pass",
+      "P1_legacy_mapping": "pass",
+      "P2_atomic_repair": "not_requested",
+      "P3_physical_feasibility": "not_applicable_no_tool_use",
+      "P4_cross_shot_continuity": "pass"
+    },
+    "pipeline_status": "pass",
+    "p6_5_repair_package_status": "no_repair_needed",
+    "p6_5_package_validation": "pass",
+    "source_task_sha256_before": "32b5ad25434690d58f0721e8bc85a1590766e3881eabcd5c6b98db1196b8e3c1",
+    "source_task_sha256_after": "32b5ad25434690d58f0721e8bc85a1590766e3881eabcd5c6b98db1196b8e3c1",
+    "source_task_unchanged": true,
+    "source_plan_unchanged": true,
+    "sandbox_plan_changed_in_memory": true,
+    "fields_touched_in_sandbox": [
+      "shots[2].route_from_previous",
+      "shots[2].opening_state",
+      "shots[2].world_state_before.CHAR_001",
+      "shots[2].state_contract.character_start",
+      "shots[2].state_contract.cut_in_anchor",
+      "shots[2].action_beats",
+      "shots[2].action_steps",
+      "shots[2].beat_schedule",
+      "shots[2].visual_prompt"
+    ],
+    "illustrative_timing_seconds": [
+      [
+        0,
+        3
+      ],
+      [
+        3,
+        5
+      ],
+      [
+        5,
+        7
+      ],
+      [
+        7,
+        10
+      ]
+    ],
+    "limitations": [
+      "P2 not_requested because P1 mapping needed no repair",
+      "P3 not_applicable_no_tool_use because the sample contains no tool operation"
+    ],
+    "provider_calls": 0,
+    "vision_calls": 0,
+    "video_calls": 0,
+    "video_jobs_created": 0,
+    "task_writes": 0,
+    "plan_writes": 0
+  },
+  "provider_calls": 0,
+  "vision_calls": 0,
+  "video_calls": 0,
+  "video_jobs_created": 0,
+  "task_writes": 0,
+  "plan_writes": 0,
+  "auto_repairs_applied": 0
+}

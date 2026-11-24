@@ -1,0 +1,125 @@
+{
+  "schema_version": 1,
+  "mode": "offline_read_only_p6_3_vs_p6_4_replay",
+  "p3_policy": {
+    "schema_version": 1,
+    "require_reachability": true,
+    "require_tool_path": true,
+    "require_timing": false
+  },
+  "tasks": [
+    {
+      "task_id": "972ea1d20ac74a768a22953fa123f9e7",
+      "historical_state": "failed",
+      "p6_3_status": "blocked",
+      "p6_4_status": "blocked",
+      "p6_4_p4_status": "pass",
+      "p6_4_diagnostics": [],
+      "source_plan_unchanged": true,
+      "source_task_sha256_before": "cce5d939022c029ebc7d610393e2b6e37e7a5ca30834c4e984cdc942fa27838e",
+      "source_task_sha256_after": "cce5d939022c029ebc7d610393e2b6e37e7a5ca30834c4e984cdc942fa27838e",
+      "source_task_unchanged": true
+    },
+    {
+      "task_id": "3f29a353810c46379f00c9165c0e9f75",
+      "historical_state": "failed",
+      "p6_3_status": "blocked",
+      "p6_4_status": "blocked",
+      "p6_4_p4_status": "pass",
+      "p6_4_diagnostics": [],
+      "source_plan_unchanged": true,
+      "source_task_sha256_before": "c2742376985277ca05cb407e4cb0f6ec0aa944f64bbce13223d1481fcc2ba5ff",
+      "source_task_sha256_after": "c2742376985277ca05cb407e4cb0f6ec0aa944f64bbce13223d1481fcc2ba5ff",
+      "source_task_unchanged": true
+    },
+    {
+      "task_id": "f68b985052b646ee99edbd13c8d69251",
+      "historical_state": "failed",
+      "p6_3_status": "pass",
+      "p6_4_status": "pass",
+      "p6_4_p4_status": "pass",
+      "p6_4_diagnostics": [],
+      "source_plan_unchanged": true,
+      "source_task_sha256_before": "b57dcb2e016c1f713453826993e6a096db4adfd962289ed17678dc7a7896d387",
+      "source_task_sha256_after": "b57dcb2e016c1f713453826993e6a096db4adfd962289ed17678dc7a7896d387",
+      "source_task_unchanged": true
+    },
+    {
+      "task_id": "4018cfff7f324e4a8952e31aa4db1590",
+      "historical_state": "failed",
+      "p6_3_status": "pass",
+      "p6_4_status": "blocked",
+      "p6_4_p4_status": "blocked",
+      "p6_4_diagnostics": [
+        {
+          "code": "continuity.prop_pickup_without_visible_contact",
+          "severity": "blocking",
+          "shot": 1,
+          "beat": 3,
+          "prop_id": "PROP_002",
+          "acquired_by": [
+            [
+              "CHAR_002",
+              "left_hand"
+            ],
+            [
+              "CHAR_002",
+              "right_hand"
+            ]
+          ]
+        }
+      ],
+      "source_plan_unchanged": true,
+      "source_task_sha256_before": "85c05a8906c4c798711bd4dbdff5ccc4b6802b31bf8960da184f6ed7f1e3da29",
+      "source_task_sha256_after": "85c05a8906c4c798711bd4dbdff5ccc4b6802b31bf8960da184f6ed7f1e3da29",
+      "source_task_unchanged": true
+    },
+    {
+      "task_id": "dee895fe2ecb4c85b07a58f2bca5127f",
+      "historical_state": "failed",
+      "p6_3_status": "pass",
+      "p6_4_status": "pass",
+      "p6_4_p4_status": "pass",
+      "p6_4_diagnostics": [],
+      "source_plan_unchanged": true,
+      "source_task_sha256_before": "377a268da875c15903af25b3c0681c73e340aa41c3d573a6ad5e150be3605847",
+      "source_task_sha256_after": "377a268da875c15903af25b3c0681c73e340aa41c3d573a6ad5e150be3605847",
+      "source_task_unchanged": true
+    },
+    {
+      "task_id": "c7b6d84f966344779098c9f205b71693",
+      "historical_state": "failed",
+      "p6_3_status": "pass",
+      "p6_4_status": "blocked",
+      "p6_4_p4_status": "blocked",
+      "p6_4_diagnostics": [
+        {
+          "code": "continuity.cross_zone_move_not_visible",
+          "severity": "blocking",
+          "previous_shot": 2,
+          "shot": 3,
+          "participant_id": "CHAR_001",
+          "from_zone": "ZONE_ENTRY",
+          "to_zone": "ZONE_COUNTER",
+          "route_from_previous": "承接上一镜头（shot_number=2）结束状态：店员（CHAR_002）站在吧台内侧前缘，左手托住杯底左侧，右手扶住杯身右侧，PROP_CUP静止在吧台边缘交接区，目光温和注视前方。CHAR_001从入口区域（ZONE_ENTRY）走近吧台（ZONE_BAR），跨越区域移动，路径为从店内入口区走向吧台前方交接区，在镜头开始时已到达吧台边缘，准备接取咖啡。摄影机剪辑切换至吧台区域，人物完成跨区移动后进入画面。",
+          "opening_state": "客人（CHAR_001）走近吧台，店员（CHAR_002）递出咖啡杯",
+          "world_state_before": "位于吧台边缘交接区前方，双手自然下垂空手，面向吧台",
+          "arrival_already_claimed_at_opening": true,
+          "detail": "route/opening state claims a cross-zone arrival but no timed action_beat shows the character locomotion"
+        }
+      ],
+      "source_plan_unchanged": true,
+      "source_task_sha256_before": "32b5ad25434690d58f0721e8bc85a1590766e3881eabcd5c6b98db1196b8e3c1",
+      "source_task_sha256_after": "32b5ad25434690d58f0721e8bc85a1590766e3881eabcd5c6b98db1196b8e3c1",
+      "source_task_unchanged": true
+    }
+  ],
+  "all_source_tasks_unchanged": true,
+  "all_source_plans_unchanged": true,
+  "provider_calls": 0,
+  "vision_calls": 0,
+  "video_calls": 0,
+  "video_jobs_created": 0,
+  "task_writes": 0,
+  "plan_writes": 0
+}

@@ -1,0 +1,37 @@
+{
+  "candidate": "agnesvideo-ai-director-2.0",
+  "version": "0.1-isolated-candidate",
+  "created_local": "2026-11-15",
+  "production_deployed": false,
+  "production_files_modified": false,
+  "production_sha256_verified": {
+    "server.py": "1b93cfc9856af9e5fa41c25efa2ff18ec67d7db67d967a2073cc167ff4f169c6",
+    "storyboard_director.py": "b7214339f45eb03e7904f5761577041836ec7e13dff97e5bdfba9ce816548ca1",
+    "director_preflight.py": "0960867717fd185231c61f99695364ce76770cfe446e9b9a7c075799e7357126",
+    "director_quality_review.py": "7ddc2378097895b83ddae6f9ceedb1ea28b8a260f8a958101c32d294f32e3b5f",
+    "index.html": "46d9abb3dbc6b10b4c5a6a45b208efdf6c18dbdb24f73440af167c49036aa61c",
+    "data/jobs.json": "05d8a2ed118b05229145b24a8c69da6f299f189d0b4d8c2ccb80e530a33c452c"
+  },
+  "candidate_files_sha256": {
+    "INTEGRATION_PLAN.md": "b24a062bb79358627ca7cc24628195b1590c2e0ea0353f700a808737e2a84a15",
+    "README.md": "319ee54e9cb1d8f110beb3f89b6f26f48a83871b95877f683a14af34b89fb516",
+    "ai_director_team.py": "2582ac12ec23a4c5c5a42eaf644a6773edbada8677a3f84b74a478dfd38e8079",
+    "fixtures/historical_cases.json": "b4ca2386de85259ce434b7b5dd8313fe04ae4e9dd23e12a071fd1b2a54584864",
+    "tests/test_ai_director_team.py": "7b2cee65a9ab576ba57c622522a42f56a99110c4548c03535c52eddac6bc72fa"
+  },
+  "validation": {
+    "candidate_tests": 10,
+    "existing_director_tests": 7,
+    "phase3_candidate_tests": 18,
+    "result": "PASS"
+  },
+  "live_text_model_calls": 0,
+  "live_vision_model_calls": 0,
+  "video_create_calls": 0,
+  "video_tasks_created": 0,
+  "video_quota_used_seconds": 0,
+  "services_restarted": [],
+  "historical_cases": "metadata-only audit fixtures; original full prompts and full storyboards were not retained",
+  "video_production_halted": true,
+  "halt_reason": "User explicitly requested to halt video generation/rendering."
+}

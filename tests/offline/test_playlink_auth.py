@@ -89,10 +89,10 @@ def _signed_path(basename, exp, sig, purpose="play", method="GET",
 
 
 class _PlayHandler(SERVER.H):
-    def __init__(self, path, bearer=WEB_TOKEN, range_header=None):
+    def __init__(self, path, bearer=WEB_TOKEN, range_header=None, command="GET"):
         self.path = path
         self.request_version = "HTTP/1.1"
-        self.command = "GET"
+        self.command = command
         self.client_address = ("127.0.0.1", 0)
         self.wfile = io.BytesIO()
         self._status_code = 200
@@ -139,7 +139,7 @@ class _PlayLinkBase(unittest.TestCase):
         self._p_data.stop()
 
     def _seed_job(self, jid, long_=True, status="succeeded",
-                  merge_status="merged", merged_file=None):
+                  merge_status="merged", merged_file=None, video_url=None):
         job = {
             "id": jid,
             "long": long_,
@@ -150,6 +150,8 @@ class _PlayLinkBase(unittest.TestCase):
         }
         if merged_file:
             job["merged_file"] = str(self.out / merged_file)
+        if video_url:
+            job["video_url"] = video_url
         (self.data / "jobs.json").write_text(json.dumps({jid: job}))
         return job
 
@@ -157,6 +159,20 @@ class _PlayLinkBase(unittest.TestCase):
         p = self.out / name
         p.write_bytes(payload)
         return p
+
+    def _write_proxy_cache(self, jid, payload=b"0123456789abcdef"):
+        path = self.out / "proxy" / (str(jid) + ".mp4")
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(payload)
+        return path
+
+    def _signed_proxy_path(self, jid, exp=None, purpose="proxy", method="GET"):
+        if exp is None:
+            exp = int(time.time()) + 600
+        resource = "short-proxy:" + str(jid)
+        sig = _issue(resource, exp, purpose=purpose, method=method, disposition="inline")
+        return ("/api/jobs/%s/proxy?purpose=%s&method=%s&exp=%d"
+                "&disposition=inline&sig=%s" % (jid, purpose, method, exp, sig))
 
     def _signed_get(self, basename, exp=None, bearer=None, range_header=None,
                     purpose="play", method="GET", sig_override=None,
@@ -551,15 +567,94 @@ class PlaylinkRouteTests(_PlayLinkBase):
         self.assertEqual(h.status_code, 404)
         self.assertEqual(h.body_json()["error"], "找不到任务")
 
-    def test_short_video_rejected_403(self):
-        self._seed_job("sv1", long_=False)
+    def test_short_video_returns_job_bound_signed_proxy_link(self):
+        self._seed_job("sv1", long_=False, video_url="https://platform-outputs.agnes-ai.space/v/sv1.mp4")
         h = self._run_playlink("/api/jobs/sv1/playlink")
+        self.assertEqual(h.status_code, 200, h.body_json())
+        body = h.body_json()
+        self.assertEqual(body["expires_in"], 600)
+        self.assertTrue(body["url"].startswith("/api/jobs/sv1/proxy?purpose=proxy&method=GET"))
+        self._write_proxy_cache("sv1")
+        media = _PlayHandler(body["url"], bearer=None)
+        media.do_GET()
+        self.assertEqual(media.status_code, 200)
+        self.assertEqual(media.wfile.getvalue(), b"0123456789abcdef")
+
+    def test_cogvideox_ufileos_video_gets_signed_playlink(self):
+        job = self._seed_job(
+            "cog1", long_=False,
+            video_url="https://maas-watermark-prod-new.cn-wlcb.ufileos.com/v/cog1.mp4?sig=fake")
+        job["model"] = "cogvideox-flash"
+        job["backend"] = "cogvideox-flash"
+        (self.data / "jobs.json").write_text(json.dumps({"cog1": job}))
+        h = self._run_playlink("/api/jobs/cog1/playlink")
+        self.assertEqual(h.status_code, 200, h.body_json())
+        self.assertTrue(h.body_json()["url"].startswith("/api/jobs/cog1/proxy?"))
+
+    def test_short_proxy_native_head_and_range_without_bearer(self):
+        self._seed_job("sv1", long_=False, video_url="https://platform-outputs.agnes-ai.space/v/sv1.mp4")
+        self._write_proxy_cache("sv1")
+        signed = self._signed_proxy_path("sv1")
+        head = _PlayHandler(signed, bearer=None, command="HEAD")
+        head.do_HEAD()
+        self.assertEqual(head.status_code, 200)
+        self.assertEqual(head.sent_headers["Content-Length"], "16")
+        self.assertEqual(head.wfile.getvalue(), b"")
+        ranged = _PlayHandler(signed, bearer=None, range_header="bytes=4-7")
+        ranged.do_GET()
+        self.assertEqual(ranged.status_code, 206)
+        self.assertEqual(ranged.sent_headers["Content-Range"], "bytes 4-7/16")
+        self.assertEqual(ranged.wfile.getvalue(), b"4567")
+
+    def test_short_proxy_signature_is_bound_to_job_id(self):
+        self._seed_job("sv1", long_=False, video_url="https://platform-outputs.agnes-ai.space/v/sv1.mp4")
+        self._write_proxy_cache("sv1")
+        signed = self._signed_proxy_path("sv1").replace("/sv1/proxy", "/sv2/proxy")
+        h = _PlayHandler(signed, bearer=None)
+        h.do_GET()
         self.assertEqual(h.status_code, 403)
 
-    def test_not_succeeded_rejected_403(self):
-        self._seed_job("lvx", status="processing", merge_status=None, merged_file=None)
+    def test_short_proxy_expired_signature_rejected(self):
+        self._seed_job("sv1", long_=False, video_url="https://platform-outputs.agnes-ai.space/v/sv1.mp4")
+        self._write_proxy_cache("sv1")
+        signed = self._signed_proxy_path("sv1", exp=int(time.time()) - 1)
+        h = _PlayHandler(signed, bearer=None)
+        h.do_GET()
+        self.assertEqual(h.status_code, 410)
+
+    def test_short_video_not_ready_or_untrusted_source_does_not_get_signed(self):
+        self._seed_job("sv1", long_=False, status="processing",
+                       video_url="https://platform-outputs.agnes-ai.space/v/sv1.mp4")
+        h = self._run_playlink("/api/jobs/sv1/playlink")
+        self.assertEqual(h.status_code, 409)
+        self._seed_job("sv2", long_=False, status="succeeded",
+                       video_url="https://evil.example/v/sv2.mp4")
+        h2 = self._run_playlink("/api/jobs/sv2/playlink")
+        self.assertEqual(h2.status_code, 400)
+
+    def test_parent_generation_status_does_not_block_a_valid_merged_artifact(self):
+        """A partial parent may be failed/processing while its enabled clips
+        have been merged successfully. Playback follows the merged artifact,
+        not unrelated disabled segment generation status.
+        """
+        for parent_status in ("failed", "processing"):
+            with self.subTest(parent_status=parent_status):
+                self._write_merged()
+                self._seed_job("lvx", status=parent_status,
+                               merge_status="merged", merged_file="merged_lvx.mp4")
+                h = self._run_playlink("/api/jobs/lvx/playlink")
+                self.assertEqual(h.status_code, 200, h.body_json())
+                issued = h.body_json()
+                signed = _PlayHandler(issued["url"], bearer=None)
+                signed.do_GET()
+                self.assertEqual(signed.status_code, 200)
+                self.assertEqual(signed.wfile.getvalue(), b"0123456789abcdef")
+
+    def test_not_merged_rejected_even_if_parent_processing(self):
+        self._seed_job("lvx", status="processing", merge_status="ready", merged_file=None)
         h = self._run_playlink("/api/jobs/lvx/playlink")
         self.assertEqual(h.status_code, 403)
+        self.assertEqual(h.body_json()["error"], "长视频尚未合并完成")
 
     def test_not_merged_rejected_403(self):
         self._seed_job("lvx", merge_status="ready", merged_file=None)

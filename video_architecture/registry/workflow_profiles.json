@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "scope": "Application workflow constraints, not universal storytelling rules or verified provider limits.",
+  "profiles": [
+    {
+      "profile_id": "agnes_long_video_legacy_v1",
+      "status": "compatibility_profile",
+      "description": "Current long-video workflow recorded as configuration for gradual migration.",
+      "allowed_model_ids": [
+        "agnes-video-2.5-flash",
+        "agnes-video-2.5"
+      ],
+      "supported_target_durations_seconds": [
+        30,
+        60
+      ],
+      "segment_duration_seconds": 10,
+      "legacy_storyboard_constraints": {
+        "shot_duration_seconds": 10,
+        "shots_per_project": "target_duration_seconds divided by 10",
+        "action_beats_per_shot": 3,
+        "action_beat_windows_seconds": [
+          [
+            0,
+            2
+          ],
+          [
+            2,
+            7
+          ],
+          [
+            7,
+            10
+          ]
+        ],
+        "note": "These describe current storyboard code only; never apply them as universal contract rules."
+      },
+      "rule_set_id": "agnes_long_video_legacy_v1"
+    }
+  ]
+}

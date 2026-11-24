@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:termux-ai-video-studio:execution-task:1",
+  "title": "Durable Video Execution Task",
+  "type": "object",
+  "required": ["task_id", "idempotency_key", "request_fingerprint", "request", "state", "created_at", "updated_at", "attempts"],
+  "properties": {
+    "task_id": {"type": "string", "pattern": "^[a-f0-9]{32}$"},
+    "idempotency_key": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "request_fingerprint": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "request": {"$ref": "generation_request.schema.json"},
+    "state": {"enum": ["queued", "claimed", "submitting", "submitted", "polling", "retry_wait", "needs_review", "succeeded", "failed", "cancelled"]},
+    "created_at": {"type": "number"},
+    "updated_at": {"type": "number"},
+    "attempts": {"type": "integer", "minimum": 0},
+    "next_attempt_at": {"type": ["number", "null"]},
+    "next_poll_at": {"type": ["number", "null"]},
+    "provider_video_id": {"type": ["string", "null"]},
+    "provider_status": {"type": ["object", "null"]},
+    "last_error": {"type": ["string", "null"]},
+    "retry_after": {"type": ["integer", "null"]}
+  },
+  "additionalProperties": true
+}

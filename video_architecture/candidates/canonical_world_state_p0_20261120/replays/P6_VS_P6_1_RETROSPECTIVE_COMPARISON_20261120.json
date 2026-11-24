@@ -1,0 +1,400 @@
+{
+  "schema_version": 1,
+  "mode": "offline_retrospective_p6_vs_p6_1_paired_replay",
+  "p3_policy": {
+    "schema_version": 1,
+    "require_reachability": true,
+    "require_tool_path": true,
+    "require_timing": false
+  },
+  "sample_count": 4,
+  "outcome_transitions": {
+    "blocked->blocked": 2,
+    "pass->pass": 1,
+    "blocked->pass": 1
+  },
+  "p1_transitions": {
+    "blocked -> blocked": 2,
+    "pass -> pass": 1,
+    "blocked -> pass": 1
+  },
+  "all_source_task_files_unchanged": true,
+  "all_source_plans_unchanged": true,
+  "provider_calls": 0,
+  "vision_calls": 0,
+  "video_calls": 0,
+  "video_jobs_created": 0,
+  "production_shadow_log_written": false,
+  "tasks": [
+    {
+      "task_id": "972ea1d20ac74a768a22953fa123f9e7",
+      "historical_state": "failed",
+      "source_task_sha256": "cce5d939022c029ebc7d610393e2b6e37e7a5ca30834c4e984cdc942fa27838e",
+      "source_plan_sha256": "549fef2e114d5d4f7aec27363a4c984f4ef1f22eb80d0cc82a4386122f30dc57",
+      "source_task_unchanged": true,
+      "source_plan_unchanged": true,
+      "p6": {
+        "status": "blocked",
+        "stages": {
+          "P0_facts_and_world_state": {
+            "status": "blocked",
+            "issue_count": 1
+          },
+          "P1_legacy_mapping": {
+            "status": "blocked",
+            "issue_count": 2
+          },
+          "P2_atomic_repair": {
+            "status": "not_requested",
+            "issue_count": 0
+          },
+          "P3_physical_feasibility": {
+            "status": "not_applicable_no_tool_use",
+            "issue_count": 0
+          }
+        },
+        "issue_codes": [
+          "world.legacy_mapping_blocker",
+          "world.required_action_missing"
+        ],
+        "adapter_summary": {
+          "entities": 3,
+          "characters": 1,
+          "props": 2,
+          "locations": 1,
+          "anchors": 1,
+          "constraints": 1,
+          "beats": 9,
+          "diagnostic_count": 4,
+          "validation_issue_count": 1
+        }
+      },
+      "p6_1": {
+        "status": "blocked",
+        "stages": {
+          "P0_facts_and_world_state": {
+            "status": "blocked",
+            "issue_count": 1
+          },
+          "P1_legacy_mapping": {
+            "status": "blocked",
+            "issue_count": 2
+          },
+          "P2_atomic_repair": {
+            "status": "not_requested",
+            "issue_count": 0
+          },
+          "P3_physical_feasibility": {
+            "status": "not_applicable_no_tool_use",
+            "issue_count": 0
+          }
+        },
+        "issue_codes": [
+          "world.legacy_mapping_blocker",
+          "world.required_action_missing"
+        ],
+        "adapter_summary": {
+          "entities": 3,
+          "characters": 1,
+          "props": 2,
+          "locations": 1,
+          "anchors": 1,
+          "constraints": 1,
+          "beats": 9,
+          "diagnostic_count": 4,
+          "validation_issue_count": 1
+        }
+      },
+      "delta": {
+        "overall": "blocked -> blocked",
+        "p1": "blocked -> blocked",
+        "resolved_issue_codes": [],
+        "new_issue_codes": []
+      },
+      "effects": {
+        "task_writes": 0,
+        "plan_writes": 0,
+        "provider_calls": 0,
+        "vision_calls": 0,
+        "video_calls": 0,
+        "video_jobs_created": 0
+      }
+    },
+    {
+      "task_id": "3f29a353810c46379f00c9165c0e9f75",
+      "historical_state": "failed",
+      "source_task_sha256": "c2742376985277ca05cb407e4cb0f6ec0aa944f64bbce13223d1481fcc2ba5ff",
+      "source_plan_sha256": "aa4e80d7dd9fc6c647686611937be2a4dece44d04aee043bd743fe6126f358ca",
+      "source_task_unchanged": true,
+      "source_plan_unchanged": true,
+      "p6": {
+        "status": "blocked",
+        "stages": {
+          "P0_facts_and_world_state": {
+            "status": "pass",
+            "issue_count": 0
+          },
+          "P1_legacy_mapping": {
+            "status": "blocked",
+            "issue_count": 1
+          },
+          "P2_atomic_repair": {
+            "status": "not_requested",
+            "issue_count": 0
+          },
+          "P3_physical_feasibility": {
+            "status": "blocked",
+            "issue_count": 2
+          }
+        },
+        "issue_codes": [
+          "physical.reach_check_missing",
+          "physical.tool_path_missing",
+          "world.legacy_mapping_blocker"
+        ],
+        "adapter_summary": {
+          "entities": 3,
+          "characters": 1,
+          "props": 2,
+          "locations": 1,
+          "anchors": 1,
+          "constraints": 1,
+          "beats": 9,
+          "diagnostic_count": 5,
+          "validation_issue_count": 0
+        }
+      },
+      "p6_1": {
+        "status": "blocked",
+        "stages": {
+          "P0_facts_and_world_state": {
+            "status": "pass",
+            "issue_count": 0
+          },
+          "P1_legacy_mapping": {
+            "status": "blocked",
+            "issue_count": 1
+          },
+          "P2_atomic_repair": {
+            "status": "not_requested",
+            "issue_count": 0
+          },
+          "P3_physical_feasibility": {
+            "status": "blocked",
+            "issue_count": 2
+          }
+        },
+        "issue_codes": [
+          "physical.reach_check_missing",
+          "physical.tool_path_missing",
+          "world.legacy_mapping_blocker"
+        ],
+        "adapter_summary": {
+          "entities": 3,
+          "characters": 1,
+          "props": 2,
+          "locations": 1,
+          "anchors": 1,
+          "constraints": 1,
+          "beats": 9,
+          "diagnostic_count": 5,
+          "validation_issue_count": 0
+        }
+      },
+      "delta": {
+        "overall": "blocked -> blocked",
+        "p1": "blocked -> blocked",
+        "resolved_issue_codes": [],
+        "new_issue_codes": []
+      },
+      "effects": {
+        "task_writes": 0,
+        "plan_writes": 0,
+        "provider_calls": 0,
+        "vision_calls": 0,
+        "video_calls": 0,
+        "video_jobs_created": 0
+      }
+    },
+    {
+      "task_id": "f68b985052b646ee99edbd13c8d69251",
+      "historical_state": "failed",
+      "source_task_sha256": "b57dcb2e016c1f713453826993e6a096db4adfd962289ed17678dc7a7896d387",
+      "source_plan_sha256": "7e7d45906ee9e35d01d387e840cb69da3817080830231d8bb29bdbefdfc03c5d",
+      "source_task_unchanged": true,
+      "source_plan_unchanged": true,
+      "p6": {
+        "status": "pass",
+        "stages": {
+          "P0_facts_and_world_state": {
+            "status": "pass",
+            "issue_count": 0
+          },
+          "P1_legacy_mapping": {
+            "status": "pass",
+            "issue_count": 0
+          },
+          "P2_atomic_repair": {
+            "status": "not_requested",
+            "issue_count": 0
+          },
+          "P3_physical_feasibility": {
+            "status": "not_applicable_no_tool_use",
+            "issue_count": 0
+          }
+        },
+        "issue_codes": [],
+        "adapter_summary": {
+          "entities": 4,
+          "characters": 2,
+          "props": 2,
+          "locations": 3,
+          "anchors": 0,
+          "constraints": 0,
+          "beats": 9,
+          "diagnostic_count": 0,
+          "validation_issue_count": 0
+        }
+      },
+      "p6_1": {
+        "status": "pass",
+        "stages": {
+          "P0_facts_and_world_state": {
+            "status": "pass",
+            "issue_count": 0
+          },
+          "P1_legacy_mapping": {
+            "status": "pass",
+            "issue_count": 0
+          },
+          "P2_atomic_repair": {
+            "status": "not_requested",
+            "issue_count": 0
+          },
+          "P3_physical_feasibility": {
+            "status": "not_applicable_no_tool_use",
+            "issue_count": 0
+          }
+        },
+        "issue_codes": [],
+        "adapter_summary": {
+          "entities": 4,
+          "characters": 2,
+          "props": 2,
+          "locations": 3,
+          "anchors": 0,
+          "constraints": 0,
+          "beats": 9,
+          "diagnostic_count": 0,
+          "validation_issue_count": 0
+        }
+      },
+      "delta": {
+        "overall": "pass -> pass",
+        "p1": "pass -> pass",
+        "resolved_issue_codes": [],
+        "new_issue_codes": []
+      },
+      "effects": {
+        "task_writes": 0,
+        "plan_writes": 0,
+        "provider_calls": 0,
+        "vision_calls": 0,
+        "video_calls": 0,
+        "video_jobs_created": 0
+      }
+    },
+    {
+      "task_id": "4018cfff7f324e4a8952e31aa4db1590",
+      "historical_state": "failed",
+      "source_task_sha256": "85c05a8906c4c798711bd4dbdff5ccc4b6802b31bf8960da184f6ed7f1e3da29",
+      "source_plan_sha256": "1cec64ef8115d0eca95961c50f22385d101d4dc15c9110f30e1031286b80b559",
+      "source_task_unchanged": true,
+      "source_plan_unchanged": true,
+      "p6": {
+        "status": "blocked",
+        "stages": {
+          "P0_facts_and_world_state": {
+            "status": "pass",
+            "issue_count": 0
+          },
+          "P1_legacy_mapping": {
+            "status": "blocked",
+            "issue_count": 4
+          },
+          "P2_atomic_repair": {
+            "status": "not_requested",
+            "issue_count": 0
+          },
+          "P3_physical_feasibility": {
+            "status": "not_applicable_no_tool_use",
+            "issue_count": 0
+          }
+        },
+        "issue_codes": [
+          "world.legacy_mapping_blocker"
+        ],
+        "adapter_summary": {
+          "entities": 5,
+          "characters": 2,
+          "props": 3,
+          "locations": 1,
+          "anchors": 0,
+          "constraints": 0,
+          "beats": 9,
+          "diagnostic_count": 6,
+          "validation_issue_count": 0
+        }
+      },
+      "p6_1": {
+        "status": "pass",
+        "stages": {
+          "P0_facts_and_world_state": {
+            "status": "pass",
+            "issue_count": 0
+          },
+          "P1_legacy_mapping": {
+            "status": "pass",
+            "issue_count": 0
+          },
+          "P2_atomic_repair": {
+            "status": "not_requested",
+            "issue_count": 0
+          },
+          "P3_physical_feasibility": {
+            "status": "not_applicable_no_tool_use",
+            "issue_count": 0
+          }
+        },
+        "issue_codes": [],
+        "adapter_summary": {
+          "entities": 5,
+          "characters": 2,
+          "props": 3,
+          "locations": 1,
+          "anchors": 0,
+          "constraints": 0,
+          "beats": 9,
+          "diagnostic_count": 6,
+          "validation_issue_count": 0
+        }
+      },
+      "delta": {
+        "overall": "blocked -> pass",
+        "p1": "blocked -> pass",
+        "resolved_issue_codes": [
+          "world.legacy_mapping_blocker"
+        ],
+        "new_issue_codes": []
+      },
+      "effects": {
+        "task_writes": 0,
+        "plan_writes": 0,
+        "provider_calls": 0,
+        "vision_calls": 0,
+        "video_calls": 0,
+        "video_jobs_created": 0
+      }
+    }
+  ]
+}

@@ -192,15 +192,16 @@ class FixedNestedLockRouteTests(unittest.TestCase):
             return {"ok": True, "error": None, "output": str(out_path)}
 
         with patch.object(SERVER, "jobs_load", return_value={"lv_merge_001": job}), \
-             patch.object(SERVER, "download_segment", return_value={"ok": True, "error": None}), \
+             patch.object(SERVER, "download_segment_limited", return_value={"ok": True, "error": None}), \
              patch.object(SERVER, "validate_segment_files", return_value={"ok": True, "errors": []}), \
              patch.object(SERVER, "ffmpeg_available", return_value=True), \
-             patch.object(SERVER, "merge_segments_ffmpeg", side_effect=_fake_merge), \
+             patch.object(SERVER, "ffprobe_available", return_value=True), \
+             patch.object(SERVER, "merge_timeline_segments_ffmpeg", side_effect=_fake_merge), \
              patch.object(SERVER, "jobs_save") as mock_save:
             res = self._run_in_thread("/api/jobs/lv_merge_001/merge", "POST")
             self.assertTrue(res.get("completed"), f"thread error: {res.get('error')}")
             self.assertEqual(res["status"], 200)
-            mock_save.assert_called_once()
+            self.assertEqual(mock_save.call_count, 2, "persist merging state, then final merged result")
 
     # --- POST /api/jobs (short-video creation) ---
     def test_create_short_video_no_deadlock(self):

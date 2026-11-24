@@ -9,7 +9,7 @@
 - 令牌只存于浏览器 sessionStorage，不写入网页源码或后端配置
 - 认证测试（不会创建视频任务）
 - 文生视频 / 参考图片转视频任务提交
-- 使用返回的 `video_id` 查询 `https://apihub.agnes-ai.com/agnesapi?video_id=...&model_name=...`
+- 使用返回的 `video_id` 查询 `https://apihub.agnes-ai.cn/agnesapi?video_id=...&model_name=...`
 - 5 秒刷新一次真实状态，展示服务端返回的 progress（若有）与视频 URL
 - 任务历史与失败信息（不再保存完整上游响应）
 - 仅监听 127.0.0.1，不对局域网或公网开放
@@ -174,8 +174,8 @@ server {
 ```
 
 ## API 说明
-- 创建：`POST https://apihub.agnes-ai.com/v1/videos`
-- 查询：`GET https://apihub.agnes-ai.com/agnesapi?video_id=VIDEO_ID&model_name=MODEL`
+- 创建：`POST https://apihub.agnes-ai.cn/v1/videos`
+- 查询：`GET https://apihub.agnes-ai.cn/agnesapi?video_id=VIDEO_ID&model_name=MODEL`
 - 默认模型：`agnes-video-v2.0`
 - `agnes-video-v2.0`：保留旧版文档路径，默认请求 1152x768、81 帧、24 fps，图生视频使用 `image` 字段；未验证当前官方 schema 是否仍接受这些参数。
 - `agnes-video-2.5` 与 `agnes-video-2.5-flash`：使用官方确认参数，文生视频发送 `mode="text"`，图生视频发送 `mode="keyframe"` 和 `first_frame`；不发送 `width`、`height`、`num_frames`、`frame_rate`；`seconds` 使用字符串，默认 `"5"`，限制 `4` 到 `12`；Flash 固定 `size="720P"`。
@@ -196,3 +196,18 @@ grep -n -e 'AGNES_API_TOKEN' -e 'AGNES_DATA_DIR' -e 'AGNES_OUTPUT_DIR' -e 'hmac.
 - Agens 上游 API Key 会留在本机 `data/config.json` 中（权限 0600）。不要把服务监听改成 `0.0.0.0`，不要分享 `config.json`。
 - 视频生成会消耗账户配额。不要因"每日 500 秒"而认为每个模型或每个请求都必定可用；以账户控制台与接口响应为准。
 - 图生视频的不同模型字段可能不同。此版本的 legacy `agnes-video-v2.0` 使用 `image` 字段；2.5 系列使用 `mode=keyframe`、`first_frame`。如果返回参数错误，需按该模型最新 API schema 调整。
+
+## 自动合成
+所有启用片段确认成功后，后台自动合成 Worker 会通过现有 FFmpeg 时间线引擎输出 MP4；合成失败进入 `failed`，不会自动无限重试，前端可手动点击重试。
+
+## 固定空间路线与双关键帧连续性（2026-11）
+
+普通 30/60 秒长视频任务仍默认保持旧行为。需要固定建筑空间和摄影机路径时，在长视频模式中勾选「锁定建筑空间与连续摄影机路线」，当前内置预设为 `data/spatial_plans/wuyandushang_xilou_v1.json`。
+
+该预设包含固定空间圣经、摄影机硬约束、3/6 段连续路径及每段的起止空间位置；60 秒任务使用 K0–K6 七个锚点。所有相邻段的 `end_pose` / `start_pose` 必须完全一致，否则在创建任务前拒绝提交。可选的 7 条公开 HTTPS 图片 URL 会分别作为各段首尾帧；全部留空时沿用上一段末帧接力。Flash 与标准 Video 2.5 均按官方 API 的 `mode=keyframe` 使用 `first_frame`、`last_frame`，并固定每段 seed 和 `aspect_ratio=16:9`。
+
+空间方案 GET 路由：`GET /api/spatial-plans/wuyandushang_xilou_v1`。提交接口可选字段：`spatial_plan`（版本 1 结构）、`seed`（0–2147483647）。`spatial_plan.anchors` 必须是分段数加一；`spatial_plan.shots` 必须与分段数相等且空间路径闭合。关键帧 URL 必须全部提供或全部留空。
+
+启用空间路线的任务会在合并前运行边界 QA：对每处前段末帧与后段首帧计算缩放灰度图的全局/分块 SSIM 与归一化像素误差。明显不连续或检测不可用时阻止自动合并；中间区间允许合并但显示人工复核警告。若用户明确接受当前失败报告，可通过 `POST /api/jobs/<id>/boundary-qa/approve` 批准该报告指纹对应的这一次合并；批准不修复画面，也不能自动套用到更新后的报告。
+
+这些检查全部可离线运行，不会创建视频任务或消耗视频生成额度。新代码需要在维护窗口重启 Video Studio 后才会被正在运行的 Python 进程加载。

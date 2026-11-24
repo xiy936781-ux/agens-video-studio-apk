@@ -1,0 +1,1 @@
+{"schema_version":1,"rule_sets":[{"rule_set_id":"canonical_world_state_shadow_v1","description":"Opt-in shadow validation for canonical facts and typed world-state; legacy projects without the extension are not blocked.","rules":[{"rule_id":"world.canonical_world_state","enabled":true,"severity":"error","parameters":{}}]}]}

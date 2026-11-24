@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "physical_evidence.schema.json",
+  "title": "P3 per-beat physical evidence",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "contacts": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["actor_id", "hand", "entity_id", "relation", "visible", "evidence"], "properties": {"actor_id": {"type": "string"}, "hand": {"enum": ["left", "right"]}, "entity_id": {"type": "string"}, "relation": {"enum": ["touch", "support", "grip"]}, "support_surface_id": {"type": "string"}, "visible": {"const": true}, "evidence": {"type": "string", "minLength": 1}}}},
+    "reach_checks": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["operation_index", "actor_id", "hand", "target_anchor_id", "status"], "properties": {"operation_index": {"type": "integer", "minimum": 0}, "actor_id": {"type": "string"}, "hand": {"enum": ["left", "right"]}, "target_anchor_id": {"type": "string"}, "status": {"enum": ["reachable", "unreachable", "unknown"]}, "basis": {"const": "measured"}, "coordinate_frame_id": {"type": "string"}, "target_distance_mm": {"type": "number", "minimum": 0}, "max_reach_mm": {"type": "number", "exclusiveMinimum": 0}, "evidence": {"type": "string", "minLength": 1}}}},
+    "tool_paths": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["operation_index", "tool_id", "actor_id", "hand", "target_anchor_id", "nodes", "clearance_status"], "properties": {"operation_index": {"type": "integer", "minimum": 0}, "tool_id": {"type": "string"}, "actor_id": {"type": "string"}, "hand": {"enum": ["left", "right"]}, "target_anchor_id": {"type": "string"}, "nodes": {"type": "array", "minItems": 2, "items": {"type": "string"}}, "clearance_status": {"enum": ["clear", "blocked", "unknown"]}, "basis": {"const": "measured"}, "coordinate_frame_id": {"type": "string"}, "minimum_clearance_mm": {"type": "number", "minimum": 0}, "required_clearance_mm": {"type": "number", "minimum": 0}, "evidence": {"type": "string", "minLength": 1}}}},
+    "timing": {"type": "object", "additionalProperties": false, "required": ["duration_ms", "provenance"], "properties": {"duration_ms": {"type": "number", "exclusiveMinimum": 0}, "minimum_duration_ms": {"type": "number", "exclusiveMinimum": 0}, "provenance": {"type": "object", "additionalProperties": false, "required": ["source"], "properties": {"source": {"enum": ["user_brief", "approved_user_input", "creative_brief", "approved_story_bible", "measured"]}}}}}
+  }
+}

@@ -1,0 +1,184 @@
+{
+  "schema_version": 1,
+  "candidate": "P6.2",
+  "status": "production_shadow_deployed_and_enabled_waiting_for_first_live_p6_2_event",
+  "date": "2026-11-21",
+  "tests": {
+    "adapter_focused_passed": 8,
+    "wiring_focused_passed": 4,
+    "candidate_suite_passed": 133,
+    "candidate_suite_skipped": 1,
+    "python_compile": "passed",
+    "patch_dry_run": "passed",
+    "isolated_patch_apply_and_server_ast": "passed",
+    "candidate_suite_after_deployment_patch_passed": 133,
+    "candidate_suite_after_deployment_patch_skipped": 1
+  },
+  "integration": {
+    "parent_kill_switch": "P5 unchanged and remains parent gate",
+    "profiles_when_p6_2_enabled": [
+      "p6",
+      "p6_1",
+      "p6_2"
+    ],
+    "p6_1_control_forced_when_p6_2_enabled": true,
+    "independent_flag": "ai_director_p6_2_shadow_enabled",
+    "config_get_post_boolean_validation_and_persistence": true,
+    "per_profile_fail_open": true,
+    "sink_allowlist_extended": true,
+    "production_files_touched": false,
+    "production_patch_applied": true,
+    "service_restarted": true,
+    "p6_2_switch_enabled": true,
+    "service_pid": 27379,
+    "first_live_p6_2_event": "pending_next_natural_director_task"
+  },
+  "replay": {
+    "task_count": 5,
+    "all_source_tasks_unchanged": true,
+    "all_source_plans_unchanged": true,
+    "provider_calls": 0,
+    "vision_calls": 0,
+    "video_calls": 0,
+    "video_jobs_created": 0,
+    "results": [
+      {
+        "task_id": "972ea1d20ac74a768a22953fa123f9e7",
+        "p6_1": "blocked",
+        "p6_2": "blocked",
+        "p6_2_stages": {
+          "P0_facts_and_world_state": "blocked",
+          "P1_legacy_mapping": "blocked",
+          "P2_atomic_repair": "not_requested",
+          "P3_physical_feasibility": "not_applicable_no_tool_use"
+        }
+      },
+      {
+        "task_id": "3f29a353810c46379f00c9165c0e9f75",
+        "p6_1": "blocked",
+        "p6_2": "blocked",
+        "p6_2_stages": {
+          "P0_facts_and_world_state": "pass",
+          "P1_legacy_mapping": "blocked",
+          "P2_atomic_repair": "not_requested",
+          "P3_physical_feasibility": "blocked"
+        }
+      },
+      {
+        "task_id": "f68b985052b646ee99edbd13c8d69251",
+        "p6_1": "pass",
+        "p6_2": "pass",
+        "p6_2_stages": {
+          "P0_facts_and_world_state": "pass",
+          "P1_legacy_mapping": "pass",
+          "P2_atomic_repair": "not_requested",
+          "P3_physical_feasibility": "not_applicable_no_tool_use"
+        }
+      },
+      {
+        "task_id": "4018cfff7f324e4a8952e31aa4db1590",
+        "p6_1": "pass",
+        "p6_2": "pass",
+        "p6_2_stages": {
+          "P0_facts_and_world_state": "pass",
+          "P1_legacy_mapping": "pass",
+          "P2_atomic_repair": "not_requested",
+          "P3_physical_feasibility": "not_applicable_no_tool_use"
+        }
+      },
+      {
+        "task_id": "dee895fe2ecb4c85b07a58f2bca5127f",
+        "p6_1": "blocked",
+        "p6_2": "pass",
+        "p6_2_stages": {
+          "P0_facts_and_world_state": "pass",
+          "P1_legacy_mapping": "pass",
+          "P2_atomic_repair": "not_requested",
+          "P3_physical_feasibility": "not_applicable_no_tool_use"
+        }
+      }
+    ]
+  },
+  "production_snapshot": {
+    "config_flags": {
+      "ai_director_p5_shadow_enabled": true,
+      "ai_director_p6_shadow_enabled": true,
+      "ai_director_p6_1_shadow_enabled": true,
+      "ai_director_p6_2_shadow_enabled": false
+    },
+    "server_py_sha256": "3fe37a9df55080ec1a015f2e8eb4e745c06f31ba73095361c54bd60bd420278c",
+    "shadow_sink_sha256": "90c9f6da5f29561d0079d4c45e3f4c750279aa447aea665f42c269fa444e60f0",
+    "jobs_json_sha256": "6e8b8110372aa7ae15ed3ad3ba5718ae881297f486fe96ee91d156e3198d5431",
+    "jobs_count": 42,
+    "shadow_log_rows": 4,
+    "shadow_log_sha256": "f785c56291346b52022bf59cd4b58a1f0dc6be89caf86ff1e5fdb4fbb58e2b81",
+    "shadow_log_mode": "0600",
+    "service_pid": 19704,
+    "home_http": 200,
+    "unauth_jobs_http": 401
+  },
+  "artifacts": {
+    "legacy_adapter_p6_2.py": "cfd73ffe2a0b04bfcffc474574563fa8e7db80707462187acba37eae5ab429d9",
+    "offline_pipeline_p6_2.py": "9171c592aaf87045c545e73dcae9733245bbb171fb8accdca2005af50f956ab7",
+    "tests/test_p6_2_adapter_enhancement.py": "b948ab60e49ad497f5dbd2cc743a425f0f07059ea925f01d07b474fa1ddbef04",
+    "replay_p6_2_adapter.py": "66b0f62eac3f8016fe5563f672fb541d74d8ed56bc714ede3b22e9fae4a205e3",
+    "replays/P6_1_VS_P6_2_REPLAY_REPORT.md": "799cb6e40d797a52ff83870711be44fb49e13eeb3d0709917b3d2a743cdd7d42",
+    "replays/p6_1_vs_p6_2_replay_20261121.json": "f7453b2137e12f701f34855ed5ede6b83309473408c2e03dcb0fedb2354ed6c6",
+    "replays/P6_1_VS_P6_2_REPLAY_SHA256SUMS": "4301f2a6523f96b19f1132506d5303670486a583645ebce869c27a41381f1aa9",
+    "P6_2_CANDIDATE_REPORT.md": "686d14b938e17288dc675dd753f049d33971e8f17be7a7626ae993486c74f244",
+    "P6_2_PRODUCTION_SHADOW_INTEGRATION.patch": "0264783e83eb38ab04b3b529cfb2dec8cda4f7e369d721dfe612bd713b862e9a",
+    "build_p6_2_production_patch.py": "70a2d1f4e9d9b79d817d757adcdbff97e225498d64834f2ecae5c1831234f288",
+    "tests/test_p6_2_production_wiring.py": "712365ce16be6b73923864cafd2469d0c230269f2d1f90d87f832a0852f8200b",
+    "P6_2_PRODUCTION_SHADOW_INTEGRATION.md": "68221e26c4f76b0c367c1a1f36348d5efbfd8e0ac245d0e5669c33e158638763",
+    "P6_2_PRODUCTION_DEPLOYMENT.md": "3694ba4340bb383da0052de372f0f92aba1529634f1d1d0bd010f99276c2e53c",
+    "P6_2_PRODUCTION_DEPLOYMENT.json": "566e79a80376b86a9670133966b318ebff106aebddfe20404749d46a011f3f04"
+  },
+  "deployment": {
+    "status": "deployed_and_enabled",
+    "backup_dir": ".deploy-backups/p6-2-shadow-integration-20261121_163801",
+    "backup_manifest_sha256": "cf9256337c158ea6ab5c3053239d2046578a305b1ec75f16fe4a0ee6bc0c2130",
+    "production": {
+      "server_py_sha256": "1880d3e585724666c9a42baa9706b3e92192ea2834fd9f523d0eff4c6c604db6",
+      "shadow_sink_sha256": "cecbe25d2213b194c9915e6e735fa840e85b49ceba6dc9c9aa996c924bacc384",
+      "config_sha256": "68c90f5e4f86c5692deb7ed7a02b7a3fc08c44b882aa866225f33b57169c82a1",
+      "config_mode": "0o600",
+      "jobs_json_sha256": "6e8b8110372aa7ae15ed3ad3ba5718ae881297f486fe96ee91d156e3198d5431",
+      "jobs_count": 42,
+      "shadow_log_sha256": "f785c56291346b52022bf59cd4b58a1f0dc6be89caf86ff1e5fdb4fbb58e2b81",
+      "shadow_log_rows": 4,
+      "shadow_log_mode": "0o600",
+      "profile_counts": {
+        "p4_legacy": 0,
+        "p6": 2,
+        "p6_1": 1,
+        "p6_2": 0
+      },
+      "flags": {
+        "ai_director_p5_shadow_enabled": true,
+        "ai_director_p6_shadow_enabled": true,
+        "ai_director_p6_1_shadow_enabled": true,
+        "ai_director_p6_2_shadow_enabled": true
+      },
+      "active_director_tasks": [],
+      "service_pid": 27379,
+      "service_process_alive": true,
+      "home_http": 200,
+      "unauth_jobs_http": 401,
+      "authenticated_config_http": 200,
+      "auth_config_flags": {
+        "ai_director_p5_shadow_enabled": true,
+        "ai_director_p6_shadow_enabled": true,
+        "ai_director_p6_1_shadow_enabled": true,
+        "ai_director_p6_2_shadow_enabled": true
+      }
+    },
+    "side_effects": {
+      "new_director_tasks": 0,
+      "new_video_jobs": 0,
+      "provider_calls_for_deployment": 0,
+      "vision_calls_for_deployment": 0,
+      "video_calls_for_deployment": 0,
+      "agnes_proxy_restarted": false
+    }
+  }
+}

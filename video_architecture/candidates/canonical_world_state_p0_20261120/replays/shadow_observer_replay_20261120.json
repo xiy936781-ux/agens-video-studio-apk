@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "mode": "offline_read_only_p5_observer_replay",
+  "production_hook_installed": false,
+  "live_production_events_observed": 0,
+  "provider_calls": 0,
+  "vision_calls": 0,
+  "video_calls": 0,
+  "source_task_files_modified": false,
+  "results": [
+    {
+      "task_id": "972ea1d20ac74a768a22953fa123f9e7",
+      "source_task_sha256_before": "cce5d939022c029ebc7d610393e2b6e37e7a5ca30834c4e984cdc942fa27838e",
+      "source_task_sha256_after": "cce5d939022c029ebc7d610393e2b6e37e7a5ca30834c4e984cdc942fa27838e",
+      "source_task_unchanged": true,
+      "source_plan_unchanged": true,
+      "observer_status": "observed",
+      "shadow_status": "blocked",
+      "stage_statuses": {
+        "P0_facts_and_world_state": "blocked",
+        "P1_legacy_mapping": "blocked",
+        "P2_atomic_repair": "not_requested",
+        "P3_physical_feasibility": "not_applicable_no_tool_use"
+      },
+      "stage_issue_counts": {
+        "P0_facts_and_world_state": 1,
+        "P1_legacy_mapping": 2,
+        "P2_atomic_repair": 0,
+        "P3_physical_feasibility": 0
+      },
+      "issue_codes": [
+        "world.legacy_mapping_blocker",
+        "world.required_action_missing"
+      ],
+      "event_id": "1df84e58aa12d5083022d1b1701de6fa731a6e37d4c02e70226867a1c69ad648",
+      "delivery_gate_unchanged": true,
+      "persistent_writes": 0,
+      "provider_calls": 0,
+      "vision_calls": 0,
+      "video_calls": 0
+    },
+    {
+      "task_id": "3f29a353810c46379f00c9165c0e9f75",
+      "source_task_sha256_before": "c2742376985277ca05cb407e4cb0f6ec0aa944f64bbce13223d1481fcc2ba5ff",
+      "source_task_sha256_after": "c2742376985277ca05cb407e4cb0f6ec0aa944f64bbce13223d1481fcc2ba5ff",
+      "source_task_unchanged": true,
+      "source_plan_unchanged": true,
+      "observer_status": "observed",
+      "shadow_status": "blocked",
+      "stage_statuses": {
+        "P0_facts_and_world_state": "pass",
+        "P1_legacy_mapping": "blocked",
+        "P2_atomic_repair": "not_requested",
+        "P3_physical_feasibility": "blocked"
+      },
+      "stage_issue_counts": {
+        "P0_facts_and_world_state": 0,
+        "P1_legacy_mapping": 1,
+        "P2_atomic_repair": 0,
+        "P3_physical_feasibility": 2
+      },
+      "issue_codes": [
+        "physical.reach_check_missing",
+        "physical.tool_path_missing",
+        "world.legacy_mapping_blocker"
+      ],
+      "event_id": "c289d3cf6c7e7f61dbe319e1622b01fbb937c2344b52a6382513debaf750f848",
+      "delivery_gate_unchanged": true,
+      "persistent_writes": 0,
+      "provider_calls": 0,
+      "vision_calls": 0,
+      "video_calls": 0
+    }
+  ]
+}

@@ -1,0 +1,183 @@
+{
+  "schema_version": 1,
+  "scope": "Workbench-observed behavior only; not a complete or provider-verified specification.",
+  "models": [
+    {
+      "model_id": "agnes-3.0-flash",
+      "provider": "Agnes API",
+      "kind": "language_model",
+      "verification": {
+        "level": "workbench_code_observed",
+        "upstream_constraints_verified": false,
+        "evidence": [
+          "director_ai2_candidate/ai_director_team.py: TEXT_MODEL and chat-completions endpoint"
+        ]
+      },
+      "workbench_observations": {
+        "text_generation": {
+          "available": true,
+          "endpoint": "/v1/chat/completions",
+          "used_for": "AI Director role generation, review and repair orchestration"
+        }
+      }
+    },
+    {
+      "model_id": "agnes-video-v2.0",
+      "provider": "Agnes API",
+      "kind": "video_generation",
+      "verification": {
+        "level": "workbench_code_observed",
+        "upstream_constraints_verified": false,
+        "evidence": [
+          "server.py /api/jobs allowlist",
+          "server.py short-video request builder",
+          "server.py long-video path explicitly rejects v2.0"
+        ]
+      },
+      "workbench_observations": {
+        "short_video": {
+          "available": true,
+          "request_parameters": [
+            "width",
+            "height",
+            "num_frames",
+            "frame_rate"
+          ],
+          "defaults": {
+            "width": 1152,
+            "height": 768,
+            "num_frames": 81,
+            "frame_rate": 24
+          },
+          "input_modes": [
+            "text",
+            "image"
+          ]
+        },
+        "long_video": {
+          "available": false,
+          "reason": "Current workbench explicitly blocks v2.0 in the segmented long-video workflow."
+        }
+      },
+      "provider_features": {
+        "idempotency_key": false,
+        "notes": "No upstream idempotency-key support has been verified from the workbench code."
+      },
+      "adapter_id": "agnes_video_v1"
+    },
+    {
+      "model_id": "agnes-video-2.5-flash",
+      "provider": "Agnes API",
+      "kind": "video_generation",
+      "verification": {
+        "level": "workbench_code_observed",
+        "upstream_constraints_verified": false,
+        "evidence": [
+          "server.py short/long request builders",
+          "ai_director_task_store.py model allowlist",
+          "storyboard_director.py model validation"
+        ]
+      },
+      "workbench_observations": {
+        "short_video": {
+          "available": true,
+          "segment_seconds_range": {
+            "minimum": 4,
+            "maximum": 12
+          },
+          "default_segment_seconds": 5,
+          "output_size_default": "720P",
+          "modes": [
+            "text",
+            "keyframe"
+          ],
+          "keyframe_aspect_ratio_default": "16:9",
+          "output_sizes": [
+            "720P"
+          ],
+          "reference_image_limit": 5,
+          "supported_aspect_ratios": [
+            "16:9"
+          ]
+        },
+        "long_video": {
+          "available": true,
+          "segment_seconds_range": {
+            "minimum": 4,
+            "maximum": 12
+          },
+          "default_segment_seconds_in_current_workflow": 10,
+          "output_size": "720P",
+          "input_modes": [
+            "text",
+            "keyframe",
+            "reference"
+          ],
+          "reference_image_limit": 5
+        }
+      },
+      "provider_features": {
+        "idempotency_key": false,
+        "notes": "No upstream idempotency-key support has been verified from the workbench code."
+      },
+      "adapter_id": "agnes_video_v1"
+    },
+    {
+      "model_id": "agnes-video-2.5",
+      "provider": "Agnes API",
+      "kind": "video_generation",
+      "verification": {
+        "level": "workbench_code_observed",
+        "upstream_constraints_verified": false,
+        "evidence": [
+          "server.py short/long request builders",
+          "ai_director_task_store.py model allowlist",
+          "storyboard_director.py model validation"
+        ]
+      },
+      "workbench_observations": {
+        "short_video": {
+          "available": true,
+          "segment_seconds_range": {
+            "minimum": 4,
+            "maximum": 12
+          },
+          "default_segment_seconds": 5,
+          "output_size_default": "1080P",
+          "modes": [
+            "text",
+            "keyframe"
+          ],
+          "keyframe_aspect_ratio_default": "16:9",
+          "output_sizes": [
+            "1080P"
+          ],
+          "reference_image_limit": 8,
+          "supported_aspect_ratios": [
+            "16:9"
+          ]
+        },
+        "long_video": {
+          "available": true,
+          "segment_seconds_range": {
+            "minimum": 4,
+            "maximum": 12
+          },
+          "default_segment_seconds_in_current_workflow": 10,
+          "output_size": "1080P",
+          "input_modes": [
+            "text",
+            "keyframe",
+            "reference"
+          ],
+          "reference_image_limit": 8
+        }
+      },
+      "provider_features": {
+        "idempotency_key": false,
+        "notes": "No upstream idempotency-key support has been verified from the workbench code."
+      },
+      "adapter_id": "agnes_video_v1"
+    }
+  ]
+}

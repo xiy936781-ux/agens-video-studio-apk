@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "shadow_observer.schema.json",
+  "title": "P5 fail-open shadow observer report",
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["schema_version", "observer", "status", "advisory_only", "may_change_delivery", "plan_mutated", "persistent_writes", "provider_calls", "vision_calls", "video_calls"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "observer": {"const": "p5_shadow_observer_v1"},
+    "event_id": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "status": {"enum": ["skipped", "observed", "observer_error"]},
+    "shadow_status": {"enum": ["pass", "blocked", "invalid_report"]},
+    "reason": {"type": "string"},
+    "exception_type": {"type": "string"},
+    "source_plan_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "prompt_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "stage_statuses": {"type": "object"},
+    "stage_issue_counts": {"type": "object"},
+    "issue_codes": {"type": "array", "items": {"type": "string"}},
+    "delivery_gate_before": {"type": ["object", "null"]},
+    "delivery_gate_after": {"type": ["object", "null"]},
+    "delivery_gate_unchanged": {"type": "boolean"},
+    "source_plan_unchanged": {"type": "boolean"},
+    "advisory_only": {"const": true},
+    "may_change_delivery": {"const": false},
+    "plan_mutated": {"const": false},
+    "persistent_writes": {"const": 0},
+    "provider_calls": {"const": 0},
+    "vision_calls": {"const": 0},
+    "video_calls": {"const": 0}
+  }
+}

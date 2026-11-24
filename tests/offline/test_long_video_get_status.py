@@ -109,9 +109,9 @@ class LongVideoGetStatusTests(unittest.TestCase):
         else:
             ctx.append(patch.object(SERVER, "call", return_value=call_return))
 
-        with ctx[0], ctx[1], ctx[2] as mock_save, ctx[3]:
+        with ctx[0], ctx[1], ctx[2] as mock_save, ctx[3] as mock_call:
             status, body = call_get("/api/jobs/lv_x")
-            return status, body, mock_save, ctx[3]
+            return status, body, mock_save, mock_call
 
     def test_progress_none_does_not_break_aggregation(self):
         job = {
@@ -133,7 +133,7 @@ class LongVideoGetStatusTests(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertEqual(body["status"], "succeeded")
         self.assertEqual(body["progress"], 100)
-        self.assertEqual(body["merge_status"], "ready")
+        self.assertEqual(body["merge_status"], "queued")
         mock_save.assert_called_once()
 
     def test_poll_exception_keeps_persisted_succeeded_state(self):
@@ -157,7 +157,7 @@ class LongVideoGetStatusTests(unittest.TestCase):
         status, body, mock_save, _ = self._run_long_get(job, None, _raise)
         self.assertEqual(status, 200)
         self.assertEqual(body["status"], "succeeded")
-        self.assertEqual(body["merge_status"], "ready")
+        self.assertEqual(body["merge_status"], "queued")
         self.assertEqual(body["progress"], 100)
         mock_save.assert_called_once()
 
@@ -182,6 +182,76 @@ class LongVideoGetStatusTests(unittest.TestCase):
         self.assertEqual(body["merge_status"], "merged")
         self.assertEqual(body["merged_file"], "/var/lib/agnes-video/outputs/lv_x_merged.mp4")
         mock_save.assert_called_once()
+
+    def test_pending_creation_segment_keeps_parent_processing(self):
+        job = {
+            "id": "lv_x", "long": True, "model": "agnes-video-2.5-flash",
+            "status": "queued", "progress": 0, "merge_status": "pending",
+            "segments": [
+                {"index": 0, "video_id": "vid_a", "status": "processing", "progress": 25},
+                {"index": 1, "video_id": None, "status": "pending_creation", "progress": 0},
+                {"index": 2, "video_id": None, "status": "retry_wait", "progress": 0},
+            ],
+        }
+        call_return = (200, {"status": "processing", "progress": 25})
+        status, body, mock_save, mock_call = self._run_long_get(job, call_return)
+        self.assertEqual(status, 200)
+        self.assertEqual(body["status"], "processing")
+        self.assertEqual(body["segments"][1]["status"], "pending_creation")
+        self.assertEqual(body["segments"][2]["status"], "retry_wait")
+        self.assertEqual(mock_call.call_count, 1, "only segments with video_id should be polled")
+        mock_save.assert_called_once()
+
+    def test_long_get_polls_at_most_one_segment_per_request(self):
+        job = {
+            "id": "lv_x", "long": True, "model": "agnes-video-2.5-flash",
+            "status": "processing", "progress": 10, "merge_status": "pending",
+            "segments": [
+                {"index": 0, "video_id": "vid_a", "status": "processing", "progress": 10},
+                {"index": 1, "video_id": "vid_b", "status": "processing", "progress": 10},
+                {"index": 2, "video_id": "vid_c", "status": "processing", "progress": 10},
+            ],
+        }
+        call_return = (200, {"status": "processing", "progress": 20})
+        status, body, _, mock_call = self._run_long_get(job, call_return)
+        self.assertEqual(status, 200)
+        self.assertEqual(mock_call.call_count, 1)
+        self.assertGreater(body["segments"][0]["next_poll_at"], 0)
+        self.assertNotIn("next_poll_at", body["segments"][1])
+
+    def test_long_get_uses_cache_before_next_poll_time(self):
+        future = int(__import__("time").time()) + 120
+        job = {
+            "id": "lv_x", "long": True, "model": "agnes-video-2.5-flash",
+            "status": "processing", "progress": 10, "merge_status": "pending",
+            "segments": [
+                {"index": 0, "video_id": "vid_a", "status": "processing", "progress": 10, "next_poll_at": future},
+            ],
+        }
+        status, body, _, mock_call = self._run_long_get(
+            job, (200, {"status": "succeeded", "progress": 100}))
+        self.assertEqual(status, 200)
+        self.assertEqual(mock_call.call_count, 0)
+        self.assertEqual(body["status"], "processing")
+        self.assertEqual(body["segments"][0]["next_poll_at"], future)
+
+    def test_failed_segment_does_not_stop_polling_active_sibling(self):
+        job = {
+            "id": "lv_x", "long": True, "model": "agnes-video-2.5-flash",
+            "status": "processing", "progress": 30, "merge_status": "pending",
+            "segments": [
+                {"index": 0, "video_id": "vid_a", "status": "failed", "progress": 0},
+                {"index": 1, "video_id": "vid_b", "status": "processing", "progress": 30},
+                {"index": 2, "video_id": "vid_c", "status": "succeeded", "progress": 100},
+            ],
+        }
+        status, body, _, mock_call = self._run_long_get(
+            job, (200, {"status": "processing", "progress": 45}))
+        self.assertEqual(status, 200)
+        self.assertEqual(mock_call.call_count, 1)
+        self.assertEqual(body["status"], "processing")
+        self.assertEqual(body["segments"][0]["status"], "failed")
+        self.assertEqual(body["segments"][1]["status"], "processing")
 
     def test_failed_segment_still_marks_parent_failed(self):
         job = {

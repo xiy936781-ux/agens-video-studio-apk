@@ -1,0 +1,18 @@
+{
+  "target": "server.py",
+  "expected_sha256": "59dc1901339cb095216edfca22e53c97b5cdd737b7665d35a72c37eff7196b8f",
+  "candidate_sha256": "913b04fe24ff6caf05332bac958a255c34a97a268dc74fb18c6f94b71a0a006b",
+  "production_applied": true,
+  "patch": "P5_PRODUCTION_INTEGRATION.patch",
+  "new_runtime_module": "shadow_sink.py",
+  "feature_flag": "ai_director_p5_shadow_enabled",
+  "default": false,
+  "log_file": "data/director-shadow.jsonl",
+  "max_active_bytes": 1048576,
+  "backup_count": 3,
+  "max_total_bytes": 4194304,
+  "actual_live_sha256": "749916de1b0cc998ef464f1a44c9230fc12a4371c17d42b5ed0df7c12c0067af",
+  "final_import_path_fix": "P5_IMPORT_PATH_FIX.patch",
+  "live_verification_events": 1,
+  "note": "The expected/candidate hashes above describe the original P5 integration patch stage; the actual live server hash includes the subsequent import-path fix."
+}

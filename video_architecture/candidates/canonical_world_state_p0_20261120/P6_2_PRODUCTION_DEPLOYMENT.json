@@ -1,0 +1,48 @@
+{
+  "status": "deployed_and_enabled",
+  "backup_dir": ".deploy-backups/p6-2-shadow-integration-20261121_163801",
+  "backup_manifest_sha256": "cf9256337c158ea6ab5c3053239d2046578a305b1ec75f16fe4a0ee6bc0c2130",
+  "production": {
+    "server_py_sha256": "1880d3e585724666c9a42baa9706b3e92192ea2834fd9f523d0eff4c6c604db6",
+    "shadow_sink_sha256": "cecbe25d2213b194c9915e6e735fa840e85b49ceba6dc9c9aa996c924bacc384",
+    "config_sha256": "68c90f5e4f86c5692deb7ed7a02b7a3fc08c44b882aa866225f33b57169c82a1",
+    "config_mode": "0o600",
+    "jobs_json_sha256": "6e8b8110372aa7ae15ed3ad3ba5718ae881297f486fe96ee91d156e3198d5431",
+    "jobs_count": 42,
+    "shadow_log_sha256": "f785c56291346b52022bf59cd4b58a1f0dc6be89caf86ff1e5fdb4fbb58e2b81",
+    "shadow_log_rows": 4,
+    "shadow_log_mode": "0o600",
+    "profile_counts": {
+      "p4_legacy": 0,
+      "p6": 2,
+      "p6_1": 1,
+      "p6_2": 0
+    },
+    "flags": {
+      "ai_director_p5_shadow_enabled": true,
+      "ai_director_p6_shadow_enabled": true,
+      "ai_director_p6_1_shadow_enabled": true,
+      "ai_director_p6_2_shadow_enabled": true
+    },
+    "active_director_tasks": [],
+    "service_pid": 27379,
+    "service_process_alive": true,
+    "home_http": 200,
+    "unauth_jobs_http": 401,
+    "authenticated_config_http": 200,
+    "auth_config_flags": {
+      "ai_director_p5_shadow_enabled": true,
+      "ai_director_p6_shadow_enabled": true,
+      "ai_director_p6_1_shadow_enabled": true,
+      "ai_director_p6_2_shadow_enabled": true
+    }
+  },
+  "side_effects": {
+    "new_director_tasks": 0,
+    "new_video_jobs": 0,
+    "provider_calls_for_deployment": 0,
+    "vision_calls_for_deployment": 0,
+    "video_calls_for_deployment": 0,
+    "agnes_proxy_restarted": false
+  }
+}

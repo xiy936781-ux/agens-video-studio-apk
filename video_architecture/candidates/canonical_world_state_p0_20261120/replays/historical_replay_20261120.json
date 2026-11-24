@@ -1,0 +1,283 @@
+{
+  "schema_version": 1,
+  "mode": "offline_read_only_replay",
+  "provider_calls": 0,
+  "vision_calls": 0,
+  "video_calls": 0,
+  "task_files_modified": false,
+  "results": [
+    {
+      "task_id": "972ea1d20ac74a768a22953fa123f9e7",
+      "source_task_sha256": "cce5d939022c029ebc7d610393e2b6e37e7a5ca30834c4e984cdc942fa27838e",
+      "task_state": "failed",
+      "task_stage": "failed",
+      "shadow_status": "blocked",
+      "rule_engine_status": "blocked",
+      "rule_engine_issue_count": 3,
+      "rule_engine_issue_codes": {
+        "world.required_action_missing": 1,
+        "world.legacy_mapping_blocker": 2
+      },
+      "legacy_shot_count": 3,
+      "legacy_beat_count": 9,
+      "legacy_entity_registry_count": 0,
+      "legacy_world_state_ledger_count": 0,
+      "story_character_count": 1,
+      "canonical_summary": {
+        "entities": 3,
+        "characters": 1,
+        "props": 2,
+        "locations": 1,
+        "anchors": 1,
+        "constraints": 1,
+        "beats": 9,
+        "diagnostic_count": 4,
+        "validation_issue_count": 1
+      },
+      "canonical_props": [
+        {
+          "id": "PROP_BOARD",
+          "name": "木板",
+          "kind": "prop"
+        },
+        {
+          "id": "PROP_SANDPAPER",
+          "name": "砂纸",
+          "kind": "tool"
+        }
+      ],
+      "canonical_anchors": [
+        {
+          "id": "ANCHOR_PROP_BOARD_SHORT_EDGE_TARGET",
+          "semantic_identity": "木板短边目标",
+          "side_in_frame": "left"
+        }
+      ],
+      "diagnostic_counts": {
+        "legacy.empty_entity_registry": 1,
+        "legacy.empty_world_state_ledger": 1,
+        "legacy.target_side_lower_priority_conflict": 1,
+        "legacy.tool_holder_unresolved": 1
+      },
+      "diagnostics": [
+        {
+          "code": "legacy.empty_entity_registry"
+        },
+        {
+          "code": "legacy.empty_world_state_ledger"
+        },
+        {
+          "code": "legacy.target_side_lower_priority_conflict",
+          "canonical_side": "left",
+          "conflicting_sides": [
+            "right"
+          ],
+          "source": "story_bible",
+          "detail": "Lower-priority plan wording contradicts the canonical source and must be repaired"
+        },
+        {
+          "code": "legacy.tool_holder_unresolved",
+          "path": "shots[1].action_beats[2]",
+          "tool_id": "PROP_SANDPAPER",
+          "before_holders": [
+            {
+              "actor_id": "CHAR_001",
+              "hand": "right"
+            }
+          ],
+          "after_holders": []
+        }
+      ],
+      "validation_counts": {
+        "world.required_action_missing": 1
+      },
+      "validation_issue_count": 1,
+      "history": [
+        {
+          "cycle": 1,
+          "verdict": "revise",
+          "grouped_issue_count": 6,
+          "reviewers": [
+            {
+              "role": "story_reviewer",
+              "verdict": "revise",
+              "score": 68
+            },
+            {
+              "role": "action_reviewer",
+              "verdict": "revise",
+              "score": 62
+            },
+            {
+              "role": "continuity_reviewer",
+              "verdict": "pass",
+              "score": 96
+            },
+            {
+              "role": "cinematography_reviewer",
+              "verdict": "revise",
+              "score": 65
+            },
+            {
+              "role": "video_feasibility_reviewer",
+              "verdict": "pass",
+              "score": 93
+            }
+          ],
+          "repair_status": "applied",
+          "repair_correction_attempts": 5
+        },
+        {
+          "cycle": 2,
+          "verdict": "revise",
+          "grouped_issue_count": 10,
+          "reviewers": [
+            {
+              "role": "story_reviewer",
+              "verdict": "revise",
+              "score": 75
+            },
+            {
+              "role": "action_reviewer",
+              "verdict": "revise",
+              "score": 40
+            },
+            {
+              "role": "continuity_reviewer",
+              "verdict": "revise",
+              "score": 72
+            },
+            {
+              "role": "cinematography_reviewer",
+              "verdict": "revise",
+              "score": 65
+            },
+            {
+              "role": "video_feasibility_reviewer",
+              "verdict": "revise",
+              "score": 68
+            }
+          ],
+          "repair_status": null,
+          "repair_correction_attempts": null
+        }
+      ]
+    },
+    {
+      "task_id": "3f29a353810c46379f00c9165c0e9f75",
+      "source_task_sha256": "c2742376985277ca05cb407e4cb0f6ec0aa944f64bbce13223d1481fcc2ba5ff",
+      "task_state": "failed",
+      "task_stage": "failed",
+      "shadow_status": "blocked",
+      "rule_engine_status": "blocked",
+      "rule_engine_issue_count": 1,
+      "rule_engine_issue_codes": {
+        "world.legacy_mapping_blocker": 1
+      },
+      "legacy_shot_count": 3,
+      "legacy_beat_count": 9,
+      "legacy_entity_registry_count": 0,
+      "legacy_world_state_ledger_count": 0,
+      "story_character_count": 1,
+      "canonical_summary": {
+        "entities": 3,
+        "characters": 1,
+        "props": 2,
+        "locations": 1,
+        "anchors": 1,
+        "constraints": 1,
+        "beats": 9,
+        "diagnostic_count": 5,
+        "validation_issue_count": 0
+      },
+      "canonical_props": [
+        {
+          "id": "PROP_BOARD",
+          "name": "木板",
+          "kind": "prop"
+        },
+        {
+          "id": "PROP_SANDPAPER",
+          "name": "砂纸",
+          "kind": "tool"
+        }
+      ],
+      "canonical_anchors": [
+        {
+          "id": "ANCHOR_PROP_BOARD_SHORT_EDGE_TARGET",
+          "semantic_identity": "木板短边目标",
+          "side_in_frame": "unresolved"
+        }
+      ],
+      "diagnostic_counts": {
+        "legacy.empty_entity_registry": 1,
+        "legacy.empty_world_state_ledger": 1,
+        "legacy.known_prop_recovered": 1,
+        "legacy.non_entity_result_reference": 1,
+        "legacy.target_side_unresolved": 1
+      },
+      "diagnostics": [
+        {
+          "code": "legacy.empty_entity_registry"
+        },
+        {
+          "code": "legacy.empty_world_state_ledger"
+        },
+        {
+          "code": "legacy.known_prop_recovered",
+          "entity_id": "PROP_SANDPAPER",
+          "detail": "Known object explicitly referenced by action beats but absent from Story Bible prop registry"
+        },
+        {
+          "code": "legacy.non_entity_result_reference",
+          "path": "shots[1].action_beats[2]",
+          "object": "木屑",
+          "detail": "Not promoted to a physical prop entity without explicit registry evidence"
+        },
+        {
+          "code": "legacy.target_side_unresolved",
+          "entity_id": "PROP_BOARD",
+          "claim_values": []
+        }
+      ],
+      "validation_counts": {},
+      "validation_issue_count": 0,
+      "history": [
+        {
+          "cycle": 1,
+          "verdict": "revise",
+          "grouped_issue_count": 14,
+          "reviewers": [
+            {
+              "role": "story_reviewer",
+              "verdict": "revise",
+              "score": 78
+            },
+            {
+              "role": "action_reviewer",
+              "verdict": "revise",
+              "score": 88
+            },
+            {
+              "role": "continuity_reviewer",
+              "verdict": "revise",
+              "score": 88
+            },
+            {
+              "role": "cinematography_reviewer",
+              "verdict": "pass",
+              "score": 95
+            },
+            {
+              "role": "video_feasibility_reviewer",
+              "verdict": "revise",
+              "score": 78
+            }
+          ],
+          "repair_status": "partial_rejected",
+          "repair_correction_attempts": 3
+        }
+      ]
+    }
+  ]
+}

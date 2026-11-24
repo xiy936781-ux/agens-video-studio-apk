@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:termux-ai-video-studio:review-issue:1",
+  "title": "Canonical Review Issue",
+  "type": "object",
+  "required": ["protocol_version", "issue_id", "issue_type", "entity_ref", "entity_id", "field_path", "severity", "reviewers", "evidence", "diagnoses", "repair_requests", "repairability", "legacy_locator"],
+  "properties": {
+    "protocol_version": {"const": 1},
+    "issue_id": {"type": "string", "pattern": "^ISSUE_[a-f0-9]{24}$"},
+    "issue_type": {"const": "review_finding"},
+    "entity_ref": {"type": "object", "required": ["kind", "id"], "properties": {"kind": {"enum": ["shot"]}, "id": {"type": "string", "minLength": 1}}, "additionalProperties": false},
+    "entity_id": {"type": "string", "minLength": 1},
+    "field_path": {"type": "string", "pattern": "^shot:[A-Za-z][A-Za-z0-9._:-]*(\\.[A-Za-z_][A-Za-z0-9_.-]*)?$"},
+    "target_field_path": {"type": "string"},
+    "severity": {"enum": ["minor", "major", "critical"]},
+    "reviewers": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+    "evidence": {"type": "array", "items": {"type": "string"}},
+    "diagnoses": {"type": "array", "items": {"type": "string"}},
+    "repair_requests": {"type": "array", "items": {"type": "string"}},
+    "repairability": {"enum": ["repairable", "not_repairable", "uncertain"]},
+    "legacy_locator": {"type": "object", "required": ["shot_number", "field_path"], "properties": {"shot_number": {"type": "integer", "minimum": 1}, "field_path": {"type": "string"}}, "additionalProperties": false}
+  },
+  "additionalProperties": false
+}

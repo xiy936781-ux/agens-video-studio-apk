@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "candidate": "P6.5",
+  "parent": "P6.4",
+  "status": "offline_candidate_validated_not_deployed",
+  "production_imported": false,
+  "production_switch_changed": false,
+  "server_restarted": false,
+  "mcp_changed": false,
+  "changes": [
+    "create field-scoped evidence-bound repair proposals from P6.4 continuity blockers",
+    "recompute P6.4 source diagnostics and field allowlists during proposal validation",
+    "bind source plan and optional source task hashes",
+    "provide exact-copy preview only for semantically equivalent boundary states",
+    "no patch application or production write path"
+  ],
+  "validation": {
+    "p6_5_specific_tests": 6,
+    "full_candidate_suite_tests": 157,
+    "full_candidate_suite_skipped": 1,
+    "full_candidate_suite_status": "OK",
+    "six_task_replay_count": 6,
+    "continuity_blockers": 2,
+    "repair_proposals": 2,
+    "all_proposal_packages_valid": true,
+    "all_source_tasks_unchanged": true,
+    "human_authored_sandbox": {
+      "P0_facts_and_world_state": "pass",
+      "P1_legacy_mapping": "pass",
+      "P2_atomic_repair": "not_requested",
+      "P3_physical_feasibility": "not_applicable_no_tool_use",
+      "P4_cross_shot_continuity": "pass"
+    },
+    "human_authored_sandbox_pipeline_status": "pass",
+    "human_authored_sandbox_package_validation": "pass"
+  },
+  "side_effects": {
+    "provider_calls": 0,
+    "vision_calls": 0,
+    "video_calls": 0,
+    "video_jobs_created": 0,
+    "task_writes": 0,
+    "plan_writes": 0,
+    "auto_repairs_applied": 0
+  },
+  "source_files_sha256": {
+    "repair_plan_builder_p6_5.py": "d4051887139862e78cb2a43503ba4d049d058cf3516e5d5816a6773b2449291e",
+    "offline_pipeline_p6_5.py": "b3c0689aa27238813b303f53f45c46837726e32bd2ea33aa3425d28c571519bd",
+    "tests/test_p6_5_repair_plans.py": "ab76954df6f55bf709b4eff96c655d4e853e019468179e90746dad71f8aa8fa7"
+  },
+  "replay_json_sha256": "497ff44144cb83d9096e584fc11f82283c63253e57f71362b0f29511a7fc654e",
+  "replay_report_sha256": "390f68f97d0bf164c7b3b10797efa60996db53f8307e7679767b758c2d56573c",
+  "candidate_report_sha256": "3e7b27b97c54e126b71eee3cf276040723ba987680bc8e0324dfb4ac07d23f05"
+}

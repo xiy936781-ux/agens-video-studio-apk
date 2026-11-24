@@ -4,7 +4,7 @@ These tests mock the fetch layer and assert that:
 - short-video requests still send seconds (not target_seconds)
 - long-video mode (30/60s) sends target_seconds
 - v2.0 model + longmode is blocked before submission
-- merge button only appears when merge_status == "ready"
+- all-ready segments auto-queue FFmpeg merge; manual retry remains available
 - merge API call is made to /api/jobs/<id>/merge
 - merge failure shows pending_segments in notice
 
@@ -70,7 +70,70 @@ class TestFrontendContract(unittest.TestCase):
         self.assertIn('payload.seconds=$("seconds").value', INDEX)
 
     def test_merge_button_only_when_ready(self):
-        self.assertIn('j.long&&j.status==="succeeded"&&j.merge_status==="ready"', INDEX)
+        self.assertIn('j.long&&(j.merge_status==="ready"||j.merge_status==="failed")', INDEX)
+
+    def test_history_items_use_shared_selection_handler(self):
+        self.assertIn('function bindHistoryItem(el,jid,createdAt)', INDEX)
+        self.assertIn('bindHistoryItem(card,jid,j.created_at)', INDEX)
+        self.assertIn('updateHistoryJob(j)', INDEX)
+        self.assertIn('function selectHistoryJob(jid,createdAt)', INDEX)
+
+    def test_history_selection_clears_old_player_and_refresh_state(self):
+        self.assertIn('selectionEpoch++;current=String(jid)', INDEX)
+        self.assertIn('clearTimeout(playRefreshTimer);playRefreshTimer=null;playRefreshUsed=0', INDEX)
+        self.assertIn('正在切换历史任务播放器', INDEX)
+
+    def test_stale_job_poll_responses_cannot_replace_selected_history_job(self):
+        self.assertIn('const requestJobId=current,requestEpoch=selectionEpoch', INDEX)
+        self.assertIn('if(requestEpoch!==selectionEpoch||current!==requestJobId)return', INDEX)
+        self.assertIn('if(requestEpoch===selectionEpoch&&current===requestJobId)refresh(false)', INDEX)
+
+    def test_stale_playlink_refresh_cannot_replace_selected_player(self):
+        self.assertIn('async function applyPlaylink(videoEl,jid,epoch=selectionEpoch)', INDEX)
+        self.assertIn('epoch===selectionEpoch&&current===jid&&videoEl.isConnected', INDEX)
+        self.assertIn('if(!active())return;videoEl.src=pl.url', INDEX)
+
+    def test_history_is_compact_searchable_and_filterable(self):
+        for marker in ('id="historySearch"', 'id="historyFilter"', 'id="historyMeta"', 'id="historyMore"'):
+            self.assertIn(marker, INDEX)
+        self.assertIn('const HISTORY_PAGE_SIZE=12', INDEX)
+        self.assertIn('historyVisible=HISTORY_PAGE_SIZE', INDEX)
+        self.assertIn('.history-list{display:grid;gap:7px;max-height:520px;overflow:auto', INDEX)
+        self.assertIn('.history-prompt{display:-webkit-box', INDEX)
+
+    def test_history_cards_show_useful_metadata_without_expanding_prompts(self):
+        for marker in ('function historyMetadata(j)', 'function historyTime(value)', 'function historyModel(j)', 'function buildHistoryCard(j)'):
+            self.assertIn(marker, INDEX)
+        self.assertIn('String(j.prompt||"没有保存创作描述")', INDEX)
+        self.assertIn('j.fps', INDEX)
+        self.assertIn('j.with_audio', INDEX)
+        self.assertIn('id="jobDetails" class="job-details hidden"', INDEX)
+        self.assertIn('查看完整任务参数与创作描述', INDEX)
+
+    def test_history_filter_and_load_more_are_wired(self):
+        self.assertIn('filteredHistoryJobs()', INDEX)
+        self.assertIn('historySearch").addEventListener("input"', INDEX)
+        self.assertIn('historyFilter").addEventListener("change"', INDEX)
+        self.assertIn('historyMore").onclick=()=>{historyVisible+=HISTORY_PAGE_SIZE', INDEX)
+
+    def test_timeline_editor_markup_is_present(self):
+        for element_id in ("timelineEditor", "timelineEditorStatus", "timelineEditorTotal",
+                           "timelineEditorClips", "timelineEditorSave", "timelineEditorClose"):
+            self.assertIn('id="%s"' % element_id, INDEX)
+
+    def test_timeline_editor_opens_only_for_long_jobs(self):
+        self.assertIn('if(j.long){const editButton=document.createElement("button")', INDEX)
+        self.assertIn('editButton.onclick=()=>openTimelineEditor(current)', INDEX)
+
+    def test_timeline_editor_uses_read_and_write_api(self):
+        self.assertIn('"/api/jobs/"+encodeURIComponent(jid)+"/edit"', INDEX)
+        self.assertIn('{edit:{clips:normalized}}', INDEX)
+
+    def test_timeline_editor_has_enable_trim_and_reorder_controls(self):
+        self.assertIn('enabled.type="checkbox"', INDEX)
+        self.assertIn('input.type="number"', INDEX)
+        self.assertIn('up.textContent="↑ 上移"', INDEX)
+        self.assertIn('down.textContent="↓ 下移"', INDEX)
 
     def test_merge_api_path(self):
         self.assertIn('/api/jobs/"+encodeURIComponent(current)+"/merge', INDEX)
@@ -84,7 +147,7 @@ class TestFrontendContract(unittest.TestCase):
     def test_poll_terminal_fix(self):
         # Long jobs keep polling until failed or (succeeded AND merged)
         self.assertIn(
-            'terminal=j.long?(j.status==="failed"||(j.status==="succeeded"&&j.merge_status==="merged"))',
+            'terminal=j.long?(((j.status==="failed"&&!["queued","merging"].includes(j.merge_status))||(j.status==="succeeded"&&["merged","failed"].includes(j.merge_status)))',
             INDEX,
         )
 
@@ -182,13 +245,14 @@ class TestFrontendContract(unittest.TestCase):
         self.assertIn("_POLL_MAX=60000", INDEX)
 
     def test_refresh_schedules_next_on_non_terminal(self):
-        """On success with non-terminal status, refresh() must schedule the next poll via setTimeout."""
-        # The terminal check in refresh() success branch
+        """Queued and running automatic merges keep status polling active."""
         self.assertIn(
-            'if(!j||!(j.long?(j.status==="failed"||(j.status==="succeeded"&&j.merge_status==="merged")):["succeeded","failed","canceled"].includes(j.status))',
+            'const terminal=j&&(j.long?(((j.status==="failed"&&!["queued","merging"].includes(j.merge_status))||(j.status==="succeeded"&&["merged","failed"].includes(j.merge_status)))',
             INDEX,
         )
-        self.assertIn("timer=setTimeout(function(){refresh(false)},_pollDelay)", INDEX)
+        self.assertIn('if(!terminal){clearTimeout(timer);timer=null;timer=setTimeout(function(){if(requestEpoch===selectionEpoch&&current===requestJobId)refresh(false)},_pollDelay)}', INDEX)
+        self.assertIn('j.merge_status==="queued"?"所选片段已完成，系统正在自动合成…"', INDEX)
+        self.assertIn('j.merge_status==="merging"?"FFmpeg 正在生成最终 MP4…"', INDEX)
 
     def test_manual_refresh_passes_true(self):
         """The refresh button must call refresh(true) for manual mode."""
@@ -201,7 +265,7 @@ class TestFrontendContract(unittest.TestCase):
 
     def test_automatic_refresh_schedules_retry_on_failure(self):
         """On automatic refresh failure, the timer must be rescheduled with backoff delay."""
-        self.assertIn('if(!manual){clearTimeout(timer);timer=null;timer=setTimeout(function(){refresh(false)},_pollDelay)}', INDEX)
+        self.assertIn('if(!manual){clearTimeout(timer);timer=null;timer=setTimeout(function(){if(requestEpoch===selectionEpoch&&current===requestJobId)refresh(false)},_pollDelay)}', INDEX)
 
     # ------------------------------------------------------------------
     # Signed playback / download (disposition) contract
@@ -226,7 +290,7 @@ class TestFrontendContract(unittest.TestCase):
         invoke fetchPlaylink without an explicit attachment argument so the
         player always gets an inline disposition."""
         # applyPlaylink's initial fetch is the player entry point.
-        self.assertIn('async function applyPlaylink(videoEl,jid){let pl=await fetchPlaylink(jid);', INDEX)
+        self.assertIn('async function applyPlaylink(videoEl,jid,epoch=selectionEpoch){let active=()=>epoch===selectionEpoch&&current===jid&&videoEl.isConnected', INDEX)
         # The renewal timer callback and the one-shot error re-sign both use
         # the no-arg (inline) fetchPlaylink; neither should pass "attachment".
         self.assertNotIn('fetchPlaylink(videoEl,jid,"attachment")', INDEX)
@@ -300,6 +364,15 @@ class TestFrontendContract(unittest.TestCase):
         # The busy flag is released in a finally block, keeping the button
         # retryable after a failure.
         self.assertIn('finally{dl._busy=false}', INDEX)
+
+
+    def test_timeline_save_refreshes_job_state_after_persisting(self):
+        """Saving an edit must refresh the job card because a previous merged output may become stale."""
+        self.assertIn('timelineEditorStatus("时间线已保存。合并时将使用当前启用状态、裁剪范围和排序。总时长："+Number(result.total_duration||0).toFixed(1)+" 秒。");await refresh(true)', INDEX)
+
+    def test_stale_merge_button_is_removed_when_timeline_is_not_ready(self):
+        """A saved edit that invalidates the previous merge must not leave an obsolete merge action visible."""
+        self.assertIn('else{const staleMergeButton=document.getElementById("mergeBtn");if(staleMergeButton)staleMergeButton.remove()}', INDEX)
 
 
 if __name__ == "__main__":

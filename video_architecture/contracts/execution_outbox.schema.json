@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:termux-ai-video-studio:execution-outbox:1",
+  "title": "P4 single-segment canary outbox",
+  "type": "object",
+  "required": ["schema_version", "entries"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "entries": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1,
+      "items": {"$ref": "#/$defs/entry"}
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "entry": {
+      "type": "object",
+      "required": ["schema_version", "segment_index", "segment_id", "request_id", "request_fingerprint", "prompt_sha256", "model_id", "duration_seconds", "input_mode", "state", "queue_task_id", "created_at", "updated_at"],
+      "properties": {
+        "schema_version": {"const": 1},
+        "segment_index": {"const": 0},
+        "segment_id": {"const": "shot_0001"},
+        "request_id": {"type": "string", "pattern": "^req_[a-f0-9]{24}$"},
+        "request_fingerprint": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "prompt_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "model_id": {"enum": ["agnes-video-2.5-flash", "agnes-video-2.5"]},
+        "duration_seconds": {"type": "number", "minimum": 4, "maximum": 12},
+        "input_mode": {"const": "text"},
+        "state": {"enum": ["prepared", "queued", "claimed", "submitting", "submitted", "polling", "retry_wait", "needs_review", "succeeded", "failed", "cancelled"]},
+        "queue_task_id": {"type": ["string", "null"]},
+        "created_at": {"type": ["integer", "null"]},
+        "updated_at": {"type": ["integer", "null"]},
+        "deduplicated": {"type": "boolean"},
+        "last_error": {"type": "string", "maxLength": 240}
+      },
+      "additionalProperties": false
+    }
+  }
+}

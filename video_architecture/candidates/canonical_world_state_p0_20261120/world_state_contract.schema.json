@@ -1,0 +1,388 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:termux-ai-video-studio:canonical-world-state:1",
+  "title": "Canonical world-state P0 contract",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "canonical_facts",
+    "beats"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "canonical_facts": {
+      "$ref": "#/$defs/facts"
+    },
+    "beats": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/beat"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z][A-Za-z0-9._:-]*$"
+    },
+    "identified": {
+      "type": "object",
+      "required": [
+        "id"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        }
+      },
+      "additionalProperties": true
+    },
+    "facts": {
+      "type": "object",
+      "required": [
+        "schema_version",
+        "entities",
+        "locations",
+        "coordinate_frames",
+        "anchors",
+        "action_constraints"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "entities": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "kind"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "kind": {
+                "enum": [
+                  "character",
+                  "prop",
+                  "tool",
+                  "object"
+                ]
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "locations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/identified"
+          }
+        },
+        "coordinate_frames": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "origin_actor_id"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "origin_actor_id": {
+                "$ref": "#/$defs/id"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "anchors": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "entity_id",
+              "frame_id",
+              "semantic_identity",
+              "side_in_frame"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "entity_id": {
+                "$ref": "#/$defs/id"
+              },
+              "frame_id": {
+                "$ref": "#/$defs/id"
+              },
+              "semantic_identity": {
+                "type": "string",
+                "minLength": 1
+              },
+              "side_in_frame": {
+                "enum": [
+                  "left",
+                  "right",
+                  "center",
+                  "unresolved"
+                ]
+              },
+              "provenance": {
+                "type": "object"
+              },
+              "side_claims": {
+                "type": "array"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "action_constraints": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "action",
+              "tool_id",
+              "target_entity_id",
+              "target_anchor_id",
+              "provenance"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "action": {
+                "type": "string",
+                "minLength": 1
+              },
+              "tool_id": {
+                "$ref": "#/$defs/id"
+              },
+              "target_entity_id": {
+                "$ref": "#/$defs/id"
+              },
+              "target_anchor_id": {
+                "$ref": "#/$defs/id"
+              },
+              "provenance": {
+                "type": "object"
+              }
+            },
+            "additionalProperties": true
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "object_state": {
+      "type": "object",
+      "required": [
+        "holders",
+        "location_id",
+        "orientation_anchor_id"
+      ],
+      "properties": {
+        "holders": {
+          "type": "array",
+          "maxItems": 2,
+          "items": {
+            "type": "object",
+            "required": [
+              "actor_id",
+              "hand"
+            ],
+            "properties": {
+              "actor_id": {
+                "$ref": "#/$defs/id"
+              },
+              "hand": {
+                "enum": [
+                  "left",
+                  "right"
+                ]
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "location_id": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/id"
+            }
+          ]
+        },
+        "orientation_anchor_id": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/id"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "actor_state": {
+      "type": "object",
+      "required": [
+        "location_id",
+        "hands"
+      ],
+      "properties": {
+        "location_id": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/id"
+            }
+          ]
+        },
+        "hands": {
+          "type": "object",
+          "required": [
+            "left",
+            "right"
+          ],
+          "properties": {
+            "left": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "$ref": "#/$defs/id"
+                }
+              ]
+            },
+            "right": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "$ref": "#/$defs/id"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "snapshot": {
+      "type": "object",
+      "required": [
+        "objects",
+        "actors"
+      ],
+      "properties": {
+        "objects": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/object_state"
+          }
+        },
+        "actors": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/actor_state"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "operation": {
+      "type": "object",
+      "required": [
+        "type",
+        "visible",
+        "evidence"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "pick_up",
+            "put_down",
+            "grip",
+            "release_grip",
+            "transfer",
+            "move_actor",
+            "move_object",
+            "use",
+            "reorient"
+          ]
+        },
+        "visible": {
+          "const": true
+        },
+        "evidence": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": true
+    },
+    "beat": {
+      "type": "object",
+      "required": [
+        "id",
+        "order",
+        "shot_id",
+        "state_before",
+        "state_after",
+        "operations"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "order": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "shot_id": {
+          "$ref": "#/$defs/id"
+        },
+        "state_before": {
+          "$ref": "#/$defs/snapshot"
+        },
+        "state_after": {
+          "$ref": "#/$defs/snapshot"
+        },
+        "operations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/operation"
+          }
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}

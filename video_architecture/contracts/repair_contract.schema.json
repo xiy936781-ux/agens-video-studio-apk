@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:termux-ai-video-studio:repair-contract:1",
+  "title": "Scoped Repair Contract",
+  "type": "object",
+  "required": ["protocol_version", "patch_format", "identity_authority", "issues", "scope_entity_ids", "allowed_fields_by_entity", "policy"],
+  "properties": {
+    "protocol_version": {"const": 1},
+    "patch_format": {"const": "legacy_shot_updates_v1"},
+    "identity_authority": {"const": "entity_ref.id"},
+    "issues": {"type": "array", "minItems": 1, "items": {"type": "object", "required": ["issue_id", "entity_ref", "field_path", "severity"]}},
+    "scope_entity_ids": {"type": "array", "minItems": 1, "items": {"type": "string"}, "uniqueItems": true},
+    "allowed_fields_by_entity": {"type": "object", "additionalProperties": {"type": "array", "items": {"type": "string"}, "uniqueItems": true}},
+    "policy": {"type": "string", "minLength": 1}
+  },
+  "additionalProperties": false
+}

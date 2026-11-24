@@ -1,0 +1,199 @@
+"""Read-only conversion from legacy director plans to canonical state snapshots."""
+from __future__ import annotations
+import hashlib,re
+from canonical_world_state import validate_world_state
+
+HOLD=re.compile(r"握持|握住|紧握|手持|持有|拿起|拿着|抓住|抓取|夹住|夹持|掌中|握在|托住|捧着|手中|持砂纸|持木板")
+SIDE=(('left',re.compile(r"(?:沿|在|于|对着|打磨|磨).{0,18}(?:木板)?左(?:侧)?短边|左(?:侧)?短边.{0,24}(?:打磨|磨|砂纸)")),('right',re.compile(r"(?:沿|在|于|对着|打磨|磨).{0,18}(?:木板)?右(?:侧)?短边|右(?:侧)?短边.{0,24}(?:打磨|磨|砂纸)")))
+
+def stable_id(prefix,name):
+    known={"木板":"PROP_BOARD","木质板材":"PROP_BOARD","砂纸":"PROP_SANDPAPER","砂纸片":"PROP_SANDPAPER"}
+    return known.get(str(name).strip()) or prefix+hashlib.sha256(str(name).strip().encode()).hexdigest()[:10].upper()
+
+def strings(x):
+    if isinstance(x,str): return [x]
+    if isinstance(x,dict): return sum((strings(v) for v in x.values()),[])
+    if isinstance(x,list): return sum((strings(v) for v in x),[])
+    return []
+
+def zones_from(story):
+    out=[]
+    for scene in story.get("scene_bible") or []:
+        if not isinstance(scene,dict): continue
+        sid=str(scene.get("scene_id") or scene.get("id") or "").strip()
+        for zone in scene.get("zones") or []:
+            if isinstance(zone,dict) and sid and zone.get("zone_id"):
+                zid=str(zone["zone_id"]);out.append({"id":f"LOC_{sid}_{zid}","name":zone.get("description") or zid,"scene_id":sid,"zone_id":zid,"props_here":zone.get("props_here") or []})
+        if sid and not scene.get("zones"): out.append({"id":"LOC_"+sid,"name":scene.get("location") or sid,"scene_id":sid,"zone_id":None,"props_here":[]})
+    return out
+
+def prop_rows(story):
+    vb=story.get("visual_bible") if isinstance(story.get("visual_bible"),dict) else {}
+    rows=vb.get("props") or story.get("props") or []
+    return [x for x in rows if isinstance(x,dict)] if isinstance(rows,list) else []
+
+def is_holding(text,aliases):
+    value=str(text or "")
+    if not any(a and a in value for a in aliases): return False
+    if re.search(r"准备(?:抓取|拿起)|待取|悬停.{0,16}(?:准备|上方)",value): return False
+    if re.search(r"悬停|位于|移动至|移至|靠近|上方|旁边",value) and not re.search(r"握持|握住|紧握|手持|持有|拿起|拿着|抓住|夹住|夹持|掌中|握在|托住|捧着|手中|持砂纸|持木板",value): return False
+    return bool(HOLD.search(value))
+
+def location_for(prop,zones):
+    text=" ".join(str(prop.get(k) or "") for k in ("location","location_initial","initial_state","state_initial"))
+    matches=[z["id"] for z in zones if z.get("zone_id") and z["zone_id"] in text]
+    if len(set(matches))==1:return matches[0]
+    for z in zones:
+        if any(str(x)==str(prop.get("name")) for x in z.get("props_here") or []): return z["id"]
+    if len(zones)==1:return zones[0]["id"]
+    return "LOC_UNRESOLVED"
+
+def target_side_claims(prompt,story,plan):
+    claims=[]
+    def add(source,text):
+        text=str(text or "")
+        if not re.search(r"打磨|砂磨|砂纸|摩擦|磨削|木板",text): return
+        if "短边" not in text: return
+        for side,word in (("left","左"),("right","右")):
+            for match in re.finditer(word+r"(?:侧)?短边",text):
+                claims.append({"source":source,"value":side,"evidence":text[max(0,match.start()-18):match.end()+18]})
+    add("user_brief",prompt)
+    # Story Bible claims are authoritative only when an actual sanding target is stated.
+    for beat in story.get("story_beats") or []:
+        if isinstance(beat,dict): add("story_bible", " ".join(strings(beat)))
+    for prop in prop_rows(story):
+        add("story_bible", " ".join(strings(prop)))
+    # Plan-side claims are provisional proposals; they are frozen only within this replay.
+    for shot in plan.get("shots") or []:
+        if not isinstance(shot,dict): continue
+        # Assess each independent text surface; do not borrow a sanding verb
+        # from one field to reinterpret an unrelated camera-position field.
+        for key in ("visual_prompt","opening_state","closing_state","action_steps","state_contract","world_state_before","world_state_after","continuity_from_previous"):
+            for value in strings(shot.get(key)): add("derived",value)
+        for beat in shot.get("action_beats") or []:
+            if not isinstance(beat,dict): continue
+            for key in ("action","object","world_state_delta","visible_result"):
+                for value in strings(beat.get(key)): add("derived",value)
+    return claims
+
+def hand_texts(beat,actor_ids,diagnostics,path):
+    hts=beat.get("hand_tool_state") if isinstance(beat.get("hand_tool_state"),dict) else {}
+    participants=hts.get("participants") if isinstance(hts.get("participants"),dict) else None
+    if participants is None and len(actor_ids)==1 and "left_hand" in hts:participants={actor_ids[0]:hts}
+    if participants is None:diagnostics.append({"code":"legacy.hand_state_unmapped","path":path});participants={}
+    out={}
+    for actor in actor_ids:
+        row=participants.get(actor) if isinstance(participants,dict) else None;row=row if isinstance(row,dict) else {}
+        out[actor]={}
+        for hand,key in (("left","left_hand"),("right","right_hand")):
+            slot=row.get(key) if isinstance(row.get(key),dict) else {}
+            out[actor][hand]={"before":slot.get("before"),"after":slot.get("after")}
+    return out
+
+def legacy_plan_to_canonical(plan,prompt=""):
+    if not isinstance(plan,dict): return {"facts":{},"beats":[],"diagnostics":[{"code":"legacy.plan_shape"}],"validation":[]}
+    story=plan.get("story_bible") if isinstance(plan.get("story_bible"),dict) else {}
+    diagnostics=[];zones=zones_from(story);raw_props=prop_rows(story)
+    if not plan.get("entity_registry"):diagnostics.append({"code":"legacy.empty_entity_registry"})
+    if not plan.get("world_state_ledger"):diagnostics.append({"code":"legacy.empty_world_state_ledger"})
+    character_rows=story.get("characters") or plan.get("characters") or []
+    chars=[x for x in character_rows if isinstance(x,dict) and x.get("id")]
+    char_ids=[str(x["id"]) for x in chars]
+    entities=[{"id":x["id"],"kind":"character","name":x.get("name") or x["id"],"source":"story_bible"} for x in chars]
+    props=[];aliases={};base_locations={}
+    for row in raw_props:
+        name=str(row.get("name") or row.get("id") or "").strip()
+        if name=="PROP_BOARD": name="木板"
+        if name=="PROP_SANDPAPER": name="砂纸"
+        if not name:continue
+        pid=str(row.get("id") or stable_id("PROP_",name))
+        kind=row.get("kind") or ("tool" if name in ("砂纸","砂纸片") or row.get("id")=="PROP_SANDPAPER" else "prop")
+        if kind not in ("tool","prop","object"):kind="prop"
+        props.append({"id":pid,"kind":kind,"name":name,"source":"story_bible"})
+        aliases[pid]=tuple(dict.fromkeys((name,pid,*[str(a) for a in row.get("aliases",[]) if isinstance(a,str)])))
+        base_locations[pid]=location_for(row,zones)
+    known_objects=(("木板","prop"),("砂纸","tool"))
+    for known_name,known_kind in known_objects:
+        already=any(known_name in vals for vals in aliases.values())
+        mentioned=any(known_name in str(b.get("object") or "") or stable_id("PROP_",known_name)==str(b.get("object") or "") for sh in plan.get("shots") or [] if isinstance(sh,dict) for b in sh.get("action_beats") or [] if isinstance(b,dict))
+        if mentioned and not already:
+            pid=stable_id("PROP_",known_name);props.append({"id":pid,"kind":known_kind,"name":known_name,"source":"derived_known_object"});aliases[pid]=(known_name,pid)
+            base_locations[pid]=zones[0]["id"] if len(zones)==1 else "LOC_UNRESOLVED"
+            diagnostics.append({"code":"legacy.known_prop_recovered","entity_id":pid,"detail":"Known object explicitly referenced by action beats but absent from Story Bible prop registry"})
+    entities.extend(props)
+    for si,shot in enumerate(plan.get("shots") or [],1):
+        if not isinstance(shot,dict): continue
+        for bi,beat in enumerate(shot.get("action_beats") or [],1):
+            if not isinstance(beat,dict): continue
+            obj=str(beat.get("object") or "")
+            if not obj or any(alias in obj or obj in alias for values in aliases.values() for alias in values): continue
+            code="legacy.non_entity_result_reference" if obj in ("木屑","木粉","粉尘","细粉") else "legacy.unregistered_object_reference"
+            diagnostics.append({"code":code,"path":f"shots[{si-1}].action_beats[{bi-1}]","object":obj,"detail":"Not promoted to a physical prop entity without explicit registry evidence"})
+    if not zones:diagnostics.append({"code":"legacy.zone_missing"})
+    if not zones or "LOC_UNRESOLVED" in base_locations.values():zones.append({"id":"LOC_UNRESOLVED","name":"位置未解析","resolution_status":"unresolved"})
+    locations=[{k:v for k,v in z.items() if k in ("id","name","scene_id","zone_id","resolution_status")} for z in zones]
+    actor_location=zones[0]["id"] if len(zones)==1 else "LOC_UNRESOLVED"
+    frames=[{"id":"FRAME_"+c,"origin_actor_id":c,"orientation_owner_label":next((x.get("name") for x in chars if x.get("id")==c),c)} for c in char_ids]
+    claims=target_side_claims(prompt,story,plan)
+    rank={"user_brief":100,"story_bible":80,"derived":10};highest=max([rank[x["source"]] for x in claims],default=0)
+    top=[x for x in claims if rank[x["source"]]==highest];values={x["value"] for x in top}
+    side=next(iter(values)) if len(values)==1 else "unresolved"
+    if len(values)>1:diagnostics.append({"code":"legacy.target_side_conflict","values":sorted(values),"source":top[0]["source"],"detail":"Equal-authority source claims disagree; no side was selected"})
+    if side in ("left","right"):
+        lower_conflicts=[x for x in claims if rank[x["source"]]<highest and x["value"]!=side]
+        if lower_conflicts:diagnostics.append({"code":"legacy.target_side_lower_priority_conflict","canonical_side":side,"conflicting_sides":sorted({x["value"] for x in lower_conflicts}),"source":top[0]["source"],"detail":"Lower-priority plan wording contradicts the canonical source and must be repaired"})
+    board=next((x for x in props if any(w in x["name"] for w in ("木板","板材"))),None)
+    all_story_text=" ".join(strings(story));all_plan_text=" ".join(strings(plan.get("shots") or []))
+    target=board if board and ("短边" in all_story_text+all_plan_text+prompt or "打磨" in all_plan_text) else None
+    anchors=[];constraints=[];anchor_by_entity={}
+    if target:
+        aid="ANCHOR_"+target["id"]+"_SHORT_EDGE_TARGET";anchor_by_entity[target["id"]]=aid
+        anchors.append({"id":aid,"entity_id":target["id"],"kind":"short_edge_target","semantic_identity":target["name"]+"短边目标","frame_id":frames[0]["id"] if frames else "FRAME_UNRESOLVED","side_in_frame":side,"provenance":{"source":top[0]["source"] if top else "derived","status":"provisional"}})
+        if side=="unresolved":diagnostics.append({"code":"legacy.target_side_unresolved","entity_id":target["id"],"claim_values":sorted(values)})
+    else:diagnostics.append({"code":"legacy.target_anchor_missing"})
+    for tool in (x for x in props if x["kind"]=="tool"):
+        if target and target["id"] in anchor_by_entity:
+            constraints.append({"id":"ACTION_"+tool["id"]+"_TO_TARGET","action":"sand","tool_id":tool["id"],"target_entity_id":target["id"],"target_anchor_id":anchor_by_entity[target["id"]],"must_occur":True,"provenance":{"source":"derived","status":"provisional"}})
+    facts={"schema_version":1,"entities":entities,"locations":locations,"coordinate_frames":frames,"anchors":anchors,"action_constraints":constraints}
+
+    def snapshot(hand_text,when):
+        actors={};holders={pid:[] for pid in aliases}
+        for actor in char_ids:
+            hands={}
+            for hand in ("left","right"):
+                text=(hand_text.get(actor) or {}).get(hand,{}).get(when)
+                found=next((pid for pid,vals in aliases.items() if is_holding(text,vals)),None)
+                hands[hand]=found
+                if found:holders[found].append({"actor_id":actor,"hand":hand})
+            actors[actor]={"location_id":actor_location,"hands":hands}
+        objects={pid:{"holders":holders[pid],"location_id":base_locations.get(pid,"LOC_UNRESOLVED"),"orientation_anchor_id":None} for pid in aliases}
+        return {"objects":objects,"actors":actors}
+
+    beats=[];order=0
+    for si,shot in enumerate(plan.get("shots") or [],1):
+        if not isinstance(shot,dict):continue
+        for bi,beat in enumerate(shot.get("action_beats") or [],1):
+            if not isinstance(beat,dict):continue
+            order+=1;path=f"shots[{si-1}].action_beats[{bi-1}]"
+            hands=hand_texts(beat,char_ids,diagnostics,path)
+            before=snapshot(hands,"before");after=snapshot(hands,"after")
+            action=str(beat.get("action") or "");visible=str(beat.get("visible_result") or "")
+            evidence=(action+"；"+visible).strip("；");ops=[]
+            for pid in aliases:
+                old={(x["actor_id"],x["hand"]) for x in before["objects"][pid]["holders"]}
+                new={(x["actor_id"],x["hand"]) for x in after["objects"][pid]["holders"]}
+                for actor,hand in new-old:ops.append({"type":"pick_up" if not old else "grip","entity_id":pid,"actor_id":actor,"hand":hand,"visible":bool(evidence),"evidence":evidence or "legacy hand state changed"})
+                for actor,hand in old-new:ops.append({"type":"put_down" if not new else "release_grip","entity_id":pid,"actor_id":actor,"hand":hand,"visible":bool(evidence),"evidence":evidence or "legacy hand state changed"})
+            text=" ".join(str(beat.get(k) or "") for k in ("action","object","world_state_delta","visible_result"))
+            for tool in (x for x in props if x["kind"]=="tool"):
+                before_hs=before["objects"][tool["id"]]["holders"]
+                after_hs=after["objects"][tool["id"]]["holders"]
+                tool_in_scope=bool(before_hs or after_hs or any(a in text for a in aliases[tool["id"]]))
+                if target and tool_in_scope and re.search(r"打磨|砂磨|摩擦|磨削",text):
+                    if len(after_hs)==1 and len(before_hs)==1 and after_hs[0]==before_hs[0]:
+                        actor,hand=after_hs[0]["actor_id"],after_hs[0]["hand"]
+                        ops.append({"type":"use","action":"sand","tool_id":tool["id"],"actor_id":actor,"hand":hand,"target_entity_id":target["id"],"target_anchor_id":anchor_by_entity[target["id"]],"visible":bool(evidence),"evidence":evidence or "legacy sanding action"})
+                    else:diagnostics.append({"code":"legacy.tool_holder_unresolved","path":path,"tool_id":tool["id"],"before_holders":before_hs,"after_holders":after_hs})
+            beats.append({"id":f"SHOT_{si:03d}_BEAT_{bi:02d}","order":order,"shot_id":f"SHOT_{si:03d}","state_before":before,"state_after":after,"operations":ops,"legacy_source":{"shot_number":shot.get("shot_number",si),"beat_index":bi-1}})
+    validation=validate_world_state(facts,beats)
+    return {"facts":facts,"beats":beats,"diagnostics":diagnostics,"validation":validation,"summary":{"entities":len(entities),"characters":len(char_ids),"props":len(props),"locations":len(locations),"anchors":len(anchors),"constraints":len(constraints),"beats":len(beats),"diagnostic_count":len(diagnostics),"validation_issue_count":len(validation)}}

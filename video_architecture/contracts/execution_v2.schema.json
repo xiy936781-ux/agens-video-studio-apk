@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:termux-ai-video-studio:execution-v2:1",
+  "title": "P4 execution ownership and canary control",
+  "type": "object",
+  "required": ["schema_version", "engine", "canary", "provider_submission_approved", "outbox"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "engine": {"const": "p4"},
+    "canary": {"const": true},
+    "provider_submission_approved": {"type": "boolean"},
+    "approved_at": {"type": ["integer", "null"]},
+    "approval_scope": {"enum": ["one_provider_create", null]},
+    "canary_closed": {"type": "boolean"},
+    "closed_at": {"type": "integer"},
+    "outbox": {"$ref": "execution_outbox.schema.json"}
+  },
+  "additionalProperties": false
+}

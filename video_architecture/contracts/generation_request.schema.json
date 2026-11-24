@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:termux-ai-video-studio:generation-request:1",
+  "title": "Provider-Neutral Video Generation Request",
+  "type": "object",
+  "required": ["request_id", "project_id", "segment_id", "model_id", "prompt", "input_mode", "workflow_kind"],
+  "properties": {
+    "request_id": {"type": "string", "pattern": "^req_[a-f0-9]{24}$"},
+    "project_id": {"type": "string", "minLength": 1},
+    "segment_id": {"type": "string", "minLength": 1},
+    "model_id": {"type": "string", "minLength": 1},
+    "prompt": {"type": "string", "minLength": 1, "maxLength": 12000},
+    "input_mode": {"enum": ["text", "image", "keyframe", "reference"]},
+    "workflow_kind": {"enum": ["short_video", "long_video_segment"]},
+    "duration_seconds": {"type": ["number", "null"], "exclusiveMinimum": 0},
+    "frame_count": {"type": ["integer", "null"], "minimum": 1},
+    "frame_rate": {"type": ["integer", "null"], "minimum": 1},
+    "width": {"type": ["integer", "null"], "minimum": 1},
+    "height": {"type": ["integer", "null"], "minimum": 1},
+    "output_size": {"type": ["string", "null"]},
+    "aspect_ratio": {"type": ["string", "null"]},
+    "image_uri": {"type": ["string", "null"], "format": "uri"},
+    "first_frame_uri": {"type": ["string", "null"], "format": "uri"},
+    "reference_image_uris": {"type": "array", "items": {"type": "string", "format": "uri"}},
+    "metadata": {"type": ["object", "null"]}
+  },
+  "additionalProperties": false
+}

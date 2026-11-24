@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "source": "production data/director-audit.jsonl; metadata-only extract",
+  "privacy_note": "The audit intentionally omits original creative prompts and complete storyboards. This fixture preserves only recorded findings, status, and selected handoff facts; it is not a complete reconstruction of any film plan.",
+  "cases": [
+    {
+      "case_id": "kitchen_three_minutes",
+      "title": "后厨的三分钟",
+      "target_seconds": 30,
+      "historical_final_status": "ready",
+      "historical_blocking_count": 0,
+      "historical_warning_count": 0,
+      "repair_attempts": 2,
+      "recorded_initial_issue": {
+        "code": "location_jump",
+        "from_shot": 2,
+        "from_location": "后厨不锈钢操作台左侧",
+        "to_location": "后厨传菜台区域（操作台右侧延伸处）"
+      },
+      "recorded_final_handoff": "厨师向右转体，双手端起装有蔬菜的白瓷盘，沿操作台右侧边缘向右移动两步，穿过盛装盒后方通道，将盘子平稳移至右侧传菜台台面并放下，随即身体转向传菜台方向。",
+      "benchmark_expectations": ["retain_ready_outcome", "preserve_causal_route_and_prop_handoff", "do_not_regress_to_static_or_unobservable_action"]
+    },
+    {
+      "case_id": "jing_river_farewell",
+      "title": "泾水送别",
+      "target_seconds": 60,
+      "historical_final_status": "blocked",
+      "historical_blocking_count": 1,
+      "historical_warning_count": 3,
+      "repair_attempts": 2,
+      "recorded_blocker": {"code": "no_visible_action", "shot": 4, "beat": 2},
+      "recorded_location_transitions": [
+        {"from_shot": 1, "to_shot": 2, "from_location": "桃花潭古渡口，岸边", "to_location": "桃花潭古渡口，岸上"},
+        {"from_shot": 2, "to_shot": 3, "from_location": "桃花潭古渡口，岸上", "to_location": "跳板区域，连接岸与船"},
+        {"from_shot": 5, "to_shot": 6, "from_location": "跳板区域", "to_location": "桃花潭江面"}
+      ],
+      "benchmark_expectations": ["retain_block_on_unobservable_beat_until_fixed", "distinguish_shoreline_viewpoint_from_physical_location", "require_visible_route_for_boarding_or_boat_departure"]
+    },
+    {
+      "case_id": "peach_blossom_pool",
+      "title": "桃花潭水",
+      "target_seconds": 60,
+      "historical_final_status": "blocked",
+      "historical_blocking_count": 5,
+      "historical_warning_count": 4,
+      "repair_attempts": 5,
+      "recorded_blockers": [
+        {"code": "no_visible_action", "shot": 1, "beat": 3},
+        {"code": "no_visible_action", "shot": 3, "beat": 1},
+        {"code": "no_visible_action", "shot": 3, "beat": 3},
+        {"code": "no_visible_action", "shot": 5, "beat": 1},
+        {"code": "no_visible_action", "shot": 6, "beat": 1}
+      ],
+      "recorded_location_transitions": [
+        {"from_shot": 1, "to_shot": 2, "from_location": "桃花潭岸头木桩旁", "to_location": "岸头，李白左侧三步外", "expected_semantics": "same_physical_shore_area_possible_camera_or_person_relative_viewpoint_change"},
+        {"from_shot": 2, "to_shot": 3, "from_location": "岸头，李白左侧三步外", "to_location": "岸头两人之间", "expected_semantics": "same_physical_shore_area_camera_composition_change_not_automatic_location_jump"},
+        {"from_shot": 4, "to_shot": 5, "from_location": "岸边至船头", "to_location": "江面，船距岸约三米", "expected_semantics": "actual_boat_departure_requires_vehicle_motion_and_position_update"},
+        {"from_shot": 5, "to_shot": 6, "from_location": "江面，船距岸约三米", "to_location": "江面中央，远离岸边", "expected_semantics": "actual_continued_boat_motion_requires_position_delta"}
+      ],
+      "benchmark_expectations": ["repair_all_unobservable_action_beats", "do_not_call_camera_reframing_a_physical_location_jump", "track_boat_position_and_direction_across_real_motion", "remain_blocked_if_any_critical_issue_survives"]
+    }
+  ]
+}

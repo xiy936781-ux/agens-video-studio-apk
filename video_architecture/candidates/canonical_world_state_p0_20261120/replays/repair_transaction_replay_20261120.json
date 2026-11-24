@@ -1,0 +1,108 @@
+{
+  "schema_version": 1,
+  "mode": "offline_read_only_p2_transaction_probe",
+  "provider_calls": 0,
+  "vision_calls": 0,
+  "video_calls": 0,
+  "source_task_files_modified": false,
+  "results": [
+    {
+      "task_id": "972ea1d20ac74a768a22953fa123f9e7",
+      "source_sha256_before": "cce5d939022c029ebc7d610393e2b6e37e7a5ca30834c4e984cdc942fa27838e",
+      "source_sha256_after": "cce5d939022c029ebc7d610393e2b6e37e7a5ca30834c4e984cdc942fa27838e",
+      "source_unchanged": true,
+      "target_issue_code": "legacy.target_side_lower_priority_conflict",
+      "transaction_accepted": false,
+      "transaction_committed": false,
+      "transaction_reason": "target_semantic_issues_remain",
+      "remaining_issue_codes": [
+        "legacy.target_side_lower_priority_conflict"
+      ],
+      "overall_shadow_status": "blocked",
+      "dependency_closure": {
+        "touched_shots": [
+          1
+        ],
+        "affected_shots": [
+          1,
+          2
+        ],
+        "affected_beats": [
+          {
+            "shot_number": 1,
+            "beat_index": 0
+          },
+          {
+            "shot_number": 1,
+            "beat_index": 1
+          },
+          {
+            "shot_number": 1,
+            "beat_index": 2
+          },
+          {
+            "shot_number": 2,
+            "beat_index": 0
+          }
+        ],
+        "dependency_reasons": [
+          {
+            "shot_number": 2,
+            "beat_index": 0,
+            "reason": "adjacent shot cut boundary"
+          }
+        ]
+      },
+      "story_bible_direct_write": "patch_field_not_writable:story_bible/story_beats/0/action"
+    },
+    {
+      "task_id": "3f29a353810c46379f00c9165c0e9f75",
+      "source_sha256_before": "c2742376985277ca05cb407e4cb0f6ec0aa944f64bbce13223d1481fcc2ba5ff",
+      "source_sha256_after": "c2742376985277ca05cb407e4cb0f6ec0aa944f64bbce13223d1481fcc2ba5ff",
+      "source_unchanged": true,
+      "target_issue_code": "legacy.target_side_unresolved",
+      "transaction_accepted": false,
+      "transaction_committed": false,
+      "transaction_reason": "target_semantic_issues_remain",
+      "remaining_issue_codes": [
+        "legacy.target_side_unresolved"
+      ],
+      "overall_shadow_status": "blocked",
+      "dependency_closure": {
+        "touched_shots": [
+          1
+        ],
+        "affected_shots": [
+          1,
+          2
+        ],
+        "affected_beats": [
+          {
+            "shot_number": 1,
+            "beat_index": 0
+          },
+          {
+            "shot_number": 1,
+            "beat_index": 1
+          },
+          {
+            "shot_number": 1,
+            "beat_index": 2
+          },
+          {
+            "shot_number": 2,
+            "beat_index": 0
+          }
+        ],
+        "dependency_reasons": [
+          {
+            "shot_number": 2,
+            "beat_index": 0,
+            "reason": "adjacent shot cut boundary"
+          }
+        ]
+      },
+      "story_bible_direct_write": "patch_field_not_writable:story_bible/story_beats/0/action"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+"""Structural interfaces for provider adapters and runtime transports."""
+from __future__ import annotations
+from typing import Any, Protocol
+from .base import RequestSpec
+from ..contracts import GenerationRequest
+
+class VideoModelAdapter(Protocol):
+    provider_id: str
+    provider_idempotency_supported: bool
+    def build_create_spec(self, request: GenerationRequest) -> RequestSpec: ...
+    def build_status_spec(self, video_id: str) -> RequestSpec: ...
+    def parse_create_response(self, status_code: int, payload: Any) -> str: ...
+    def sanitize_status(self, payload: Any) -> dict: ...
+
+class ProviderTransport(Protocol):
+    def __call__(self, method: str, url: str, token: str, payload: dict | None) -> tuple: ...
