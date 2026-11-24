@@ -46,3 +46,10 @@ docs/REPAIR_BRIEF_*.md
 
 # 注意：不要忽略 director_ai2_candidate/ 或 video_architecture/candidates/；
 # 当前 server.py 会导入其中的部分运行模块，需在正式源码整理时单独纳入。
+
+# --- 本机候选交付包 / 历史 AI 运行记录 / 诊断文件（不入库）---
+director_ai2_candidate/delivery/
+director_ai2_candidate/live_runs/
+director_ai2_candidate/tests/test_ai_director_team.py
+*.tar.gz.sha256
+deploy_preflight_diag.txt
